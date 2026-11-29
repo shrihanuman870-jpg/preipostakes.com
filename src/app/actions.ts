@@ -157,3 +157,36 @@ export async function recordKyc(docType: string, path: string): Promise<Result> 
   revalidatePath("/dashboard");
   return { ok: true, message: "Uploaded. Our team will verify it." };
 }
+
+// ─────────── Team access code ───────────
+// Set TEAM_ACCESS_CODE in Vercel (one code, or several separated by commas). Anyone logged in who enters it gets
+// the TEAM_ACCESS_PLAN plan ("pro" by default) for TEAM_ACCESS_DAYS days (365 by default). No code set = feature off.
+export async function redeemAccessCode(raw: string): Promise<Result> {
+  const { supabase, user } = await requireUser();
+  if (!supabase || !user) return { ok: false, message: "login" };
+  const codes = (process.env.TEAM_ACCESS_CODE ?? "").split(",").map((c) => c.trim()).filter(Boolean);
+  const entered = String(raw ?? "").trim();
+  if (!codes.length) return { ok: false, message: "Access codes are not switched on." };
+  const { timingSafeEqual } = await import("node:crypto");
+  const match = codes.some((c) => {
+    const a = Buffer.from(c.toLowerCase());
+    const b = Buffer.from(entered.toLowerCase());
+    return a.length === b.length && timingSafeEqual(a, b);
+  });
+  if (!match) {
+    await new Promise((r) => setTimeout(r, 1500)); // slow down guessing
+    return { ok: false, message: "That code is not valid." };
+  }
+  const plan = process.env.TEAM_ACCESS_PLAN === "elite" ? "elite" : "pro";
+  const days = Number(process.env.TEAM_ACCESS_DAYS ?? 365);
+  const expires = new Date(Date.now() + days * 86_400_000).toISOString();
+  const { createServiceClient } = await import("@/lib/supabase/server");
+  const db = createServiceClient();
+  const { data: me } = await db.from("profiles").select("plan, plan_expires_at").eq("id", user.id).single();
+  const stillPaid = me && me.plan !== "free" && (!me.plan_expires_at || new Date(me.plan_expires_at) > new Date(expires));
+  if (stillPaid) return { ok: true, message: "You already have full access." };
+  const { error } = await db.from("profiles").update({ plan, plan_expires_at: expires }).eq("id", user.id);
+  if (error) return { ok: false, message: "Could not apply the code. Please try again." };
+  revalidatePath("/", "layout");
+  return { ok: true, message: `${plan === "elite" ? "Elite" : "Pro"} access is on until ${new Date(expires).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.` };
+}

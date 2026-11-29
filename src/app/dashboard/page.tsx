@@ -8,6 +8,7 @@ import { signOut } from "@/app/actions";
 import { CompanyMark, EmptyState, Eyebrow } from "@/components/ui";
 import { ProfileForm } from "@/components/profile-form";
 import { AlertList } from "@/components/alert-list";
+import { AccessCodeForm } from "@/components/access-code-form";
 
 export const metadata: Metadata = { title: "My dashboard" };
 
@@ -78,6 +79,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               See plans
             </Link>
           )}
+          {!paid && <AccessCodeForm dark />}
         </section>
         <section className="rounded-3xl border border-line bg-white p-7">
           <h2 className="font-display text-lg font-bold">Your details</h2>

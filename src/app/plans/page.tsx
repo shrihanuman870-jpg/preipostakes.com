@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccessCodeForm } from "@/components/access-code-form";
 import { getSession, isPaid } from "@/lib/data";
 import { Eyebrow } from "@/components/ui";
 import { PlanPicker } from "@/components/plan-picker";
@@ -24,6 +25,9 @@ export default async function PlansPage() {
         name={profile?.full_name ?? null}
         currentPlan={isPaid(profile) ? profile!.plan : "free"}
       />
+      <div className="mx-auto mt-8 max-w-[420px] rounded-2xl border border-line bg-white p-5">
+        <AccessCodeForm />
+      </div>
       <p className="mt-8 text-center text-[14px] text-muted">
         Secure checkout by Razorpay: UPI, cards, net banking and wallets. GST invoice by email. Cancel any time; see the{" "}
         <Link href="/legal/refund" className="font-semibold text-gold-deep underline">refund policy</Link>.
