@@ -37,7 +37,7 @@ Roles: `admin`, `editor` (content), `sales` (enquiries). The **Admin panel** but
 
 1. Create the account in the client's business name; complete KYC. Business type: subscriptions for research and education content.
 2. Stay in **Test Mode** first. **Subscriptions → Plans → Create** four plans:
-   Pro monthly ₹499 · Pro yearly ₹4,999 · Elite monthly ₹1,499 · Elite yearly ₹14,999. Copy each Plan ID.
+   Pro monthly ₹499 · Pro yearly ₹2,388 (₹199/month) · Elite monthly ₹1,499 · Elite yearly ₹9,588 (₹799/month). Copy each Plan ID.
 3. **Account & Settings → API Keys** → generate keys.
 4. **Webhooks → Add**: URL `https://<your-site>/api/razorpay/webhook`, a secret of your choice, events: `subscription.activated`, `subscription.charged`, `subscription.cancelled`, `subscription.halted`, `subscription.completed`, `payment.failed`.
 5. Add to Vercel: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, the four `RAZORPAY_PLAN_…` IDs → Redeploy.

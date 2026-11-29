@@ -40,6 +40,7 @@ export type PostCard = {
   is_premium: boolean;
   published_at: string;
   cover_url: string | null;
+  highlight: string | null;
 };
 
 export type Post = PostCard & { body: string | null };

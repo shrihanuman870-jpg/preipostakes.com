@@ -35,6 +35,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
 
   const facts: [string, string][] = [
     ["Indicative price", inr(company.indicative_price) ?? "On request"],
+    ["Minimum investment", company.indicative_price && company.min_lot ? inr(company.indicative_price * company.min_lot)! : "On request"],
     ["Minimum lot", company.min_lot ? `${company.min_lot} shares` : "On request"],
     ["Valuation", company.valuation_text ?? "—"],
     ["IPO status", company.ipo_status ?? "—"],
@@ -48,26 +49,35 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
 
       <div className="flex flex-wrap items-start gap-8">
         <div className="flex min-w-0 flex-[999_1_620px] flex-col gap-6">
-          <section className="flex flex-wrap items-center gap-5 rounded-3xl border border-line bg-white p-7">
-            <CompanyMark company={company} size={76} />
-            <div className="min-w-0 flex-1">
-              <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight">{company.name}</h1>
-              <p className="mt-1 text-[15px] text-muted">{company.tagline}</p>
-              <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
-                <span className="rounded-full bg-ivory px-3 py-1">{company.sector}</span>
-                {company.isin && <span className="rounded-full bg-ivory px-3 py-1">ISIN {company.isin}</span>}
-                {company.price_updated_at && <span className="rounded-full bg-ivory px-3 py-1">Price updated {shortDate(company.price_updated_at)}</span>}
+          <section className="rise relative overflow-hidden rounded-3xl text-white" style={{ background: `linear-gradient(120deg, #0B1B2B 0%, #0B1B2B 40%, ${company.brand_color} 140%)` }}>
+            <div aria-hidden="true" className="mesh absolute -right-20 -top-20 h-72 w-72 rounded-full opacity-40 blur-3xl" style={{ background: company.brand_color }} />
+            <div className="relative flex flex-wrap items-center gap-5 p-7 md:p-9">
+              <CompanyMark company={company} size={84} />
+              <div className="min-w-0 flex-1">
+                <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight md:text-[34px]">{company.name}</h1>
+                <p className="mt-1 text-[15.5px] text-mist">{company.tagline}</p>
+                <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
+                  <span className="rounded-full bg-white/10 px-3 py-1">{company.sector}</span>
+                  {company.isin && <span className="rounded-full bg-white/10 px-3 py-1">ISIN {company.isin}</span>}
+                  {company.ipo_status && <span className="rounded-full bg-gold px-3 py-1 font-semibold text-navy">{company.ipo_status}</span>}
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[12px] uppercase tracking-wider text-mist">Indicative price</div>
+                <div className="font-display text-4xl font-bold text-gold">{inr(company.indicative_price) ?? "On request"}</div>
+                {company.price_updated_at && <div className="text-[12.5px] text-mist">Updated {shortDate(company.price_updated_at)} · not a live quote</div>}
               </div>
             </div>
-            <div className="flex items-start gap-3">
+            <div className="relative flex items-center gap-3 border-t border-white/10 px-7 py-4 md:px-9">
               <WatchButton companyId={company.id} watching={watchlist.some((w) => w.id === company.id)} />
               <UpvoteButton companyId={company.id} count={company.upvotes ?? 0} voted={voted.has(company.id)} />
+              <span className="ml-auto text-[13px] text-mist">Upvote if you&apos;re watching this company</span>
             </div>
           </section>
 
-          <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
             {facts.map(([k, v]) => (
-              <div key={k} className="rounded-2xl border border-line bg-white p-4">
+              <div key={k} className="lift rounded-2xl border border-line bg-white p-4">
                 <div className="text-[13px] text-muted">{k}</div>
                 <div className="mt-1 text-[17px] font-bold">{v}</div>
               </div>

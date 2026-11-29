@@ -48,9 +48,9 @@ export function CompanyFeed({ companies, voted, limit }: { companies: Company[];
 
       <ol className="flex flex-col gap-3">
         {shown.map((c, i) => (
-          <li key={c.id} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-4 transition hover:border-line-2 hover:shadow-sm sm:p-5">
-            <span className="hidden w-6 text-center font-display text-sm font-bold text-muted sm:block">{i + 1}</span>
-            <CompanyMark company={c} size={52} />
+          <li key={c.id} className="lift flex items-center gap-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
+            <span className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold sm:flex ${i < 3 ? "bg-gold text-navy" : "bg-ivory text-muted"}`}>{i + 1}</span>
+            <CompanyMark company={c} size={54} ring />
             <Link href={`/companies/${c.slug}`} className="min-w-0 flex-1">
               <span className="block truncate text-[16px] font-semibold">{c.name}</span>
               <span className="block truncate text-[14px] text-muted">{c.tagline}</span>
@@ -61,7 +61,7 @@ export function CompanyFeed({ companies, voted, limit }: { companies: Company[];
             </Link>
             <div className="hidden text-right sm:block">
               <div className="text-[12px] text-muted">Indicative</div>
-              <div className="font-semibold">{inr(c.indicative_price) ?? "On request"}</div>
+              <div className="font-display text-[18px] font-bold">{inr(c.indicative_price) ?? <span className="text-[14px] font-semibold text-muted">On request</span>}</div>
             </div>
             <UpvoteButton companyId={c.id} count={c.upvotes ?? 0} voted={votedSet.has(c.id)} />
           </li>

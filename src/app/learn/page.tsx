@@ -1,32 +1,39 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getCourses } from "@/lib/data";
 import { Eyebrow } from "@/components/ui";
+import { CourseCard } from "@/components/course-card";
+import { Reveal } from "@/components/reveal";
 
-export const metadata: Metadata = { title: "Learn Academy", description: "Short courses on unlisted shares, demat transfers, DRHPs, lock-in and tax." };
+export const metadata: Metadata = { title: "Learn Academy", description: "Video courses on unlisted shares, demat transfers, DRHPs, lock-in, tax and red flags." };
 
 export default async function LearnPage() {
   const courses = await getCourses();
+  const lessons = courses.reduce((a, c) => a + c.lessons, 0);
   return (
-    <div className="mx-auto max-w-[1240px] px-5 py-14">
-      <Eyebrow>Learn Academy</Eyebrow>
-      <h1 className="mt-2 font-display text-4xl font-bold tracking-tight">Learn before you invest</h1>
-      <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-body">
-        Short, plain-language courses. The first lesson of every course is free; Pro and Elite members get every lesson.
-      </p>
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {courses.map((c, i) => (
-          <Link key={c.id} href={`/learn/${c.slug}`} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white hover:border-navy">
-            <div className="flex h-28 items-end p-5" style={{ background: c.color }}>
-              <span className="font-display text-sm font-bold text-gold">Course {String(i + 1).padStart(2, "0")}</span>
-            </div>
-            <div className="flex flex-1 flex-col p-6">
-              <h2 className="font-display text-lg font-semibold group-hover:text-gold-deep">{c.title}</h2>
-              <p className="mt-2 flex-1 text-[15px] leading-relaxed text-body">{c.description}</p>
-              <span className="mt-4 text-[13px] font-semibold text-muted">{c.lessons} lesson{c.lessons === 1 ? "" : "s"}</span>
-            </div>
-          </Link>
-        ))}
+    <div>
+      <section className="grain relative overflow-hidden bg-navy text-white">
+        <div aria-hidden="true" className="mesh pointer-events-none absolute -left-32 top-0 h-[480px] w-[480px] rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(circle, #1E4E8C 0%, transparent 65%)" }} />
+        <div aria-hidden="true" className="mesh pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(circle, #E9C46A 0%, transparent 65%)" }} />
+        <div className="relative mx-auto max-w-[1240px] px-5 py-16 md:py-24">
+          <div className="rise"><Eyebrow light>Learn Academy</Eyebrow></div>
+          <h1 className="rise-2 mt-3 max-w-3xl font-display text-4xl font-bold tracking-tight md:text-6xl">
+            Learn before you <span className="text-shine">invest.</span>
+          </h1>
+          <p className="rise-3 mt-4 max-w-2xl text-[17px] leading-relaxed text-mist">
+            {courses.length} video courses, {lessons} lessons, hand-picked from India&apos;s best finance educators and explained
+            in plain words. The first lesson of every course is free.
+          </p>
+        </div>
+      </section>
+      <div className="mx-auto max-w-[1240px] px-5 py-14">
+        <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          {courses.map((c, i) => (
+            <Reveal key={c.id} delay={(i % 3) * 90}>
+              <CourseCard c={c} index={i} />
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-6 text-[13px] text-muted">Lesson videos are embedded from YouTube and belong to their creators.</p>
       </div>
     </div>
   );

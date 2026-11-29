@@ -11,8 +11,8 @@ type Cycle = "monthly" | "yearly";
 
 const FEATURES: Record<Plan, string[]> = {
   free: ["Company feed, upvotes and comments", "Daily news headlines + 3 summaries a day", "3-company watchlist", "Buy / sell enquiries"],
-  pro: ["Everything in Explorer", "Full company profiles and price history", "Every news summary + morning digest", "Insights, success stories and Learn Academy", "Watchlist alerts"],
-  elite: ["Everything in Pro", "1 expert call every month", "Members-only WhatsApp group", "Priority call-back on enquiries", "Early access to new company coverage"],
+  pro: ["Everything in Explorer", "Full company profiles and price history", "Every news summary + morning digest", "All video lessons, insights and success stories", "Unlimited watchlist + price alerts"],
+  elite: ["Everything in Pro", "1 expert call (30 min) every month, worth ₹999", "Members-only WhatsApp group", "Priority call-back on enquiries", "Early access to new company coverage"],
 };
 
 export function PlanPicker({ loggedIn, email, name, currentPlan }: { loggedIn: boolean; email: string | null; name: string | null; currentPlan: Plan }) {
@@ -59,8 +59,7 @@ export function PlanPicker({ loggedIn, email, name, currentPlan }: { loggedIn: b
   }
 
   const card = (plan: Plan, highlight: boolean) => {
-    const price = plan === "free" ? null : PLANS[plan][cycle];
-    const isCurrent = currentPlan === plan;
+        const isCurrent = currentPlan === plan;
     return (
       <div
         key={plan}
@@ -75,10 +74,28 @@ export function PlanPicker({ loggedIn, email, name, currentPlan }: { loggedIn: b
           </div>
           {highlight && <span className="rounded-full bg-gold px-2.5 py-1 text-[12px] font-bold text-navy">POPULAR</span>}
         </div>
-        <div className="font-display text-[40px] font-bold leading-none">
-          {price === null ? "Free" : `₹${price.toLocaleString("en-IN")}`}
-          {price !== null && <span className={`ml-1 text-base font-medium ${highlight ? "text-mist" : "text-muted"}`}>/{cycle === "yearly" ? "year" : "month"}</span>}
-        </div>
+        {plan === "free" ? (
+          <div className="font-display text-[44px] font-bold leading-none">Free</div>
+        ) : (
+          <div>
+            <div className="font-display text-[44px] font-bold leading-none">
+              ₹{(cycle === "yearly" ? PLANS[plan].yearlyPerMonth : PLANS[plan].monthly).toLocaleString("en-IN")}
+              <span className={`ml-1 text-base font-medium ${highlight ? "text-mist" : "text-muted"}`}>/month</span>
+            </div>
+            <div className={`mt-2 text-[13.5px] ${highlight ? "text-mist" : "text-muted"}`}>
+              {cycle === "yearly" ? (
+                <>
+                  Billed ₹{PLANS[plan].yearly.toLocaleString("en-IN")} yearly ·{" "}
+                  <strong className={highlight ? "text-gold" : "text-good"}>
+                    save {Math.round((1 - PLANS[plan].yearlyPerMonth / PLANS[plan].monthly) * 100)}%
+                  </strong>
+                </>
+              ) : (
+                "Billed monthly · cancel any time"
+              )}
+            </div>
+          </div>
+        )}
         <ul className={`flex flex-1 flex-col gap-2.5 text-[15px] ${highlight ? "text-[#DCE3EA]" : "text-body"}`}>
           {FEATURES[plan].map((f) => (
             <li key={f}>✓ {f}</li>
@@ -115,7 +132,7 @@ export function PlanPicker({ loggedIn, email, name, currentPlan }: { loggedIn: b
             onClick={() => setCycle(c)}
             className={`min-h-11 rounded-lg px-6 text-[14.5px] font-semibold ${cycle === c ? "bg-navy text-white" : "text-body"}`}
           >
-            {c === "monthly" ? "Monthly" : "Yearly · 2 months free"}
+            {c === "monthly" ? "Monthly" : "Yearly · save up to 60%"}
           </button>
         ))}
       </div>

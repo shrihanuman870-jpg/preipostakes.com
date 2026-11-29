@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Company } from "@/lib/types";
+export { CompanyMark } from "./company-mark";
 
 export function Logo({ dark = false }: { dark?: boolean }) {
   return (
@@ -17,22 +17,6 @@ export function Logo({ dark = false }: { dark?: boolean }) {
       <span className={`font-display text-[19px] font-bold tracking-tight ${dark ? "text-white" : "text-ink"}`}>
         PreIPO<span className={dark ? "text-gold" : "text-gold-deep"}>Stakes</span>
       </span>
-    </span>
-  );
-}
-
-export function CompanyMark({ company, size = 46 }: { company: Pick<Company, "short_name" | "brand_color" | "logo_url" | "name">; size?: number }) {
-  if (company.logo_url) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={company.logo_url} alt="" width={size} height={size} className="rounded-xl object-contain bg-white" />;
-  }
-  return (
-    <span
-      aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-xl font-display font-bold text-white"
-      style={{ width: size, height: size, background: company.brand_color, fontSize: size > 56 ? 20 : 14 }}
-    >
-      {company.short_name}
     </span>
   );
 }

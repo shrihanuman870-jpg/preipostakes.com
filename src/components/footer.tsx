@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { Logo } from "./ui";
 
+const CONTACT = {
+  name: process.env.NEXT_PUBLIC_CONTACT_NAME ?? "Shri Hanuman",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "shrihanuman870@gmail.com",
+  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "+91 91362 85358",
+};
+
 export function Footer() {
   return (
     <footer className="bg-navy-3 text-[14px] text-mist">
@@ -11,14 +17,19 @@ export function Footer() {
             Learn &amp; Earn. Discover, understand and track India&apos;s unlisted and pre-IPO companies.
           </p>
           <p className="mt-4 leading-relaxed">
-            Proprietor: Adv. Sachin Kokane · Thane, Maharashtra
+            Thane, Maharashtra
             <br />
-            {process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "[Email]"} · {process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "[Phone]"}
+            Contact: {CONTACT.name}
+            <br />
+            <a href={`mailto:${CONTACT.email}`} className="hover:text-gold">{CONTACT.email}</a> ·{" "}
+            <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="hover:text-gold">{CONTACT.phone}</a>
           </p>
         </div>
         <div className="flex flex-col gap-2.5">
           <span className="font-semibold text-white">Explore</span>
           <Link href="/companies" className="hover:text-gold">Companies</Link>
+          <Link href="/learn" className="hover:text-gold">Learn Academy</Link>
+          <Link href="/insights" className="hover:text-gold">Insights</Link>
           <Link href="/news" className="hover:text-gold">Daily news</Link>
           <Link href="/stories" className="hover:text-gold">Success stories</Link>
           <Link href="/plans" className="hover:text-gold">Plans</Link>
@@ -32,8 +43,9 @@ export function Footer() {
         </div>
         <div className="flex flex-col gap-2.5">
           <span className="font-semibold text-white">Grievance officer</span>
-          <span>{process.env.NEXT_PUBLIC_GRIEVANCE_NAME ?? "[Name]"}</span>
-          <span>{process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ?? "[Email]"}</span>
+          <span>{process.env.NEXT_PUBLIC_GRIEVANCE_NAME ?? CONTACT.name}</span>
+          <a href={`mailto:${process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ?? CONTACT.email}`} className="hover:text-gold">{process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ?? CONTACT.email}</a>
+          <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="hover:text-gold">{CONTACT.phone}</a>
         </div>
       </div>
       <div className="border-t border-navy-line">

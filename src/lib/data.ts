@@ -1,7 +1,8 @@
 import "server-only";
 import { createClient, isSupabaseConfigured } from "./supabase/server";
 import { seedCompanies } from "./seed";
-import { seedCourses } from "./courses-seed";
+import { seedCourses, thumb } from "./courses-seed";
+import { seedPosts } from "./content-seed";
 import type { Company, CompanyPerson, Enquiry, Post, PostCard, PostType, PricePoint, Profile } from "./types";
 
 const COMPANY_COLS =
@@ -45,8 +46,20 @@ export async function getCompany(slug: string) {
   };
 }
 
+function demoPosts(): Post[] {
+  return seedPosts.map((p) => ({
+    ...p,
+    id: p.slug,
+    company_id: null,
+    cover_url: null,
+    published_at: new Date(Date.now() - p.daysAgo * 86400000).toISOString(),
+  }));
+}
+
 export async function getPosts(type: PostType, opts: { limit?: number; companyId?: string } = {}): Promise<PostCard[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) {
+    return demoPosts().filter((p) => p.type === type).slice(0, opts.limit ?? 50);
+  }
   const supabase = await createClient();
   let q = supabase.from("post_cards").select("*").eq("type", type).order("published_at", { ascending: false });
   if (opts.companyId) q = q.eq("company_id", opts.companyId);
@@ -57,7 +70,10 @@ export async function getPosts(type: PostType, opts: { limit?: number; companyId
 
 /** Full post. RLS only returns the body of a premium post to paying members. */
 export async function getPost(slug: string): Promise<{ card: PostCard | null; full: Post | null }> {
-  if (!isSupabaseConfigured) return { card: null, full: null };
+  if (!isSupabaseConfigured) {
+    const p = demoPosts().find((x) => x.slug === slug) ?? null;
+    return { card: p, full: p };
+  }
   const supabase = await createClient();
   const [{ data: card }, { data: full }] = await Promise.all([
     supabase.from("post_cards").select("*").eq("slug", slug).maybeSingle(),
@@ -112,17 +128,20 @@ export async function getMyUpvotes(): Promise<Set<string>> {
 
 // ─────────────── Learn Academy ───────────────
 
-export type CourseCard = { id: string; slug: string; title: string; description: string; color: string; lessons: number };
-export type LessonCard = { id: string; slug: string; title: string; is_free: boolean; has_video: boolean };
+export type CourseCard = { id: string; slug: string; title: string; description: string; color: string; level: string | null; cover_url: string | null; lessons: number; minutes?: number };
+export type LessonCard = { id: string; slug: string; title: string; is_free: boolean; has_video: boolean; thumb?: string | null };
 export type Lesson = LessonCard & { video_url: string | null; body: string | null };
 
 export async function getCourses(): Promise<CourseCard[]> {
   if (!isSupabaseConfigured) {
-    return seedCourses.map((c) => ({ id: c.slug, slug: c.slug, title: c.title, description: c.description, color: c.color, lessons: c.lessons.length }));
+    return seedCourses.map((c) => ({
+      id: c.slug, slug: c.slug, title: c.title, description: c.description, color: c.color, level: c.level,
+      cover_url: thumb(c.lessons[0]?.video_url), lessons: c.lessons.length, minutes: c.lessons.reduce((a, l) => a + l.minutes, 0),
+    }));
   }
   const supabase = await createClient();
   const [{ data: courses }, { data: lessons }] = await Promise.all([
-    supabase.from("courses").select("id, slug, title, description, color").order("sort"),
+    supabase.from("courses").select("id, slug, title, description, color, level, cover_url").order("sort"),
     supabase.from("lesson_cards").select("course_id"),
   ]);
   return (courses ?? []).map((c) => ({ ...c, lessons: (lessons ?? []).filter((l) => l.course_id === c.id).length })) as CourseCard[];
@@ -133,16 +152,16 @@ export async function getCourse(slug: string) {
     const c = seedCourses.find((x) => x.slug === slug);
     if (!c) return null;
     return {
-      course: { id: c.slug, slug: c.slug, title: c.title, description: c.description, color: c.color, lessons: c.lessons.length },
-      lessons: c.lessons.map((l) => ({ id: l.slug, slug: l.slug, title: l.title, is_free: l.is_free, has_video: !!l.video_url })),
+      course: { id: c.slug, slug: c.slug, title: c.title, description: c.description, color: c.color, level: c.level, cover_url: thumb(c.lessons[0]?.video_url), lessons: c.lessons.length },
+      lessons: c.lessons.map((l) => ({ id: l.slug, slug: l.slug, title: l.title, is_free: l.is_free, has_video: !!l.video_url, thumb: thumb(l.video_url) })),
     };
   }
   const supabase = await createClient();
-  const { data: course } = await supabase.from("courses").select("id, slug, title, description, color").eq("slug", slug).maybeSingle();
+  const { data: course } = await supabase.from("courses").select("id, slug, title, description, color, level, cover_url").eq("slug", slug).maybeSingle();
   if (!course) return null;
   const { data: lessons } = await supabase
     .from("lesson_cards")
-    .select("id, slug, title, is_free, has_video")
+    .select("id, slug, title, is_free, has_video, thumb")
     .eq("course_id", course.id)
     .order("sort");
   return { course: { ...(course as Omit<CourseCard, "lessons">), lessons: lessons?.length ?? 0 }, lessons: (lessons ?? []) as LessonCard[] };

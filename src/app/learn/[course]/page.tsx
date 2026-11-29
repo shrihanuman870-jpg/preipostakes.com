@@ -20,10 +20,17 @@ export default async function CoursePage({ params }: PageProps<"/learn/[course]"
   return (
     <div className="mx-auto max-w-[860px] px-5 py-14">
       <Link href="/learn" className="text-[14px] text-muted hover:text-ink">← Learn Academy</Link>
-      <div className="mt-5 rounded-3xl p-8 text-white" style={{ background: course.color }}>
+      <div className="relative mt-5 overflow-hidden rounded-3xl p-8 text-white md:p-10" style={{ background: course.color }}>
+        {course.cover_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={course.cover_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+        )}
+        <div className="absolute inset-0" style={{ background: `linear-gradient(100deg, ${course.color} 30%, transparent 100%)` }} />
+        <div className="relative">
         <Eyebrow light>Course</Eyebrow>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">{course.title}</h1>
         <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-white/85">{course.description}</p>
+        </div>
       </div>
       <ol className="mt-8 flex flex-col gap-3">
         {lessons.map((l, i) => {
@@ -32,10 +39,16 @@ export default async function CoursePage({ params }: PageProps<"/learn/[course]"
             <li key={l.id}>
               <Link
                 href={open ? `/learn/${course.slug}/${l.slug}` : "/plans"}
-                className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 hover:border-navy"
+                className="lift flex items-center gap-4 rounded-2xl border border-line bg-white p-4 hover:border-navy"
               >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${done.has(l.id) ? "bg-good text-white" : "bg-ivory text-ink"}`}>
-                  {done.has(l.id) ? "✓" : i + 1}
+                <span className="relative h-16 w-28 shrink-0 overflow-hidden rounded-xl bg-navy">
+                  {l.thumb && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={l.thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  )}
+                  <span className={`absolute inset-0 flex items-center justify-center font-display text-sm font-bold text-white ${done.has(l.id) ? "bg-good/80" : "bg-black/30"}`}>
+                    {done.has(l.id) ? "✓" : `▶ ${i + 1}`}
+                  </span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{l.title}</span>
