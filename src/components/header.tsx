@@ -41,6 +41,11 @@ export async function Header() {
               </Link>
             ))}
           </nav>
+          {profile && profile.role !== "member" && (
+            <Link href="/admin" className="rounded-xl border border-gold px-4 py-2.5 text-sm font-semibold text-gold hover:bg-navy-2">
+              Admin
+            </Link>
+          )}
           {userId ? (
             <Link
               href="/dashboard"
