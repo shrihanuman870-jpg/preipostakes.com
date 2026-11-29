@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import { ContentIndex } from "@/components/content-pages";
+
+export const metadata: Metadata = { title: "Daily pre-IPO news", description: "IPO filings, funding rounds, valuations and SEBI updates on India's unlisted companies." };
+
+export default function NewsPage() {
+  return (
+    <ContentIndex
+      types={["news"]}
+      eyebrow="Today in pre-IPO"
+      title="Daily pre-IPO news"
+      intro="Only unlisted and pre-IPO news: IPO filings and approvals, funding rounds, valuation changes, results of covered companies, SEBI rules and listing dates. Summarised by our team, linked to the original source."
+      emptyTitle="First news summaries coming soon"
+      emptyText="Our team will publish pre-IPO news here every morning."
+    />
+  );
+}

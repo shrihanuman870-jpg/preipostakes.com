@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import { ContentIndex } from "@/components/content-pages";
+
+export const metadata: Metadata = { title: "Success stories", description: "Real investors share how they invested in unlisted companies before the IPO." };
+
+export default function StoriesPage() {
+  return (
+    <ContentIndex
+      types={["story", "case_study"]}
+      eyebrow="Success stories"
+      title="Investors who got in early"
+      intro="Real investors share what they bought, when, at what price, how long they held and what they learned. Every story is shared with consent and verified with a deal note or demat statement. Past gains are not a promise of future returns."
+      emptyTitle="First stories publishing soon"
+      emptyText="We only publish verified stories from real investors."
+    />
+  );
+}
