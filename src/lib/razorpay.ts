@@ -50,3 +50,31 @@ export async function applySubscription(sub: SubscriptionLike) {
     await db.from("profiles").update({ plan: "free", plan_expires_at: null }).eq("id", userId);
   }
 }
+
+export const CALL_PRICE_INR = Number(process.env.CALL_PRICE_INR ?? 999);
+
+/** Reserves a slot and creates the booking. Returns false if someone else took the slot first. */
+export async function createBooking(b: { userId: string; slotId: string; topic: string; phone: string; paymentId: string | null }) {
+  const db = createServiceClient();
+  const { data: slot } = await db
+    .from("call_slots")
+    .update({ is_booked: true })
+    .eq("id", b.slotId)
+    .eq("is_booked", false)
+    .select("id")
+    .maybeSingle();
+  if (!slot) return false;
+  const { error } = await db.from("bookings").insert({
+    user_id: b.userId,
+    slot_id: b.slotId,
+    topic: b.topic,
+    phone: b.phone,
+    razorpay_payment_id: b.paymentId,
+    status: "confirmed",
+  });
+  if (error) {
+    await db.from("call_slots").update({ is_booked: false }).eq("id", b.slotId);
+    return false;
+  }
+  return true;
+}

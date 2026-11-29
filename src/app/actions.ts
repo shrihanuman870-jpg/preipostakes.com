@@ -112,3 +112,48 @@ export async function signOut() {
   }
   redirect("/");
 }
+
+export async function toggleLessonComplete(lessonId: string): Promise<Result> {
+  const { supabase, user } = await requireUser();
+  if (!supabase || !user) return { ok: false, message: "login" };
+  const { data: existing } = await supabase.from("lesson_progress").select("lesson_id").eq("lesson_id", lessonId).maybeSingle();
+  if (existing) await supabase.from("lesson_progress").delete().eq("lesson_id", lessonId).eq("user_id", user.id);
+  else await supabase.from("lesson_progress").insert({ lesson_id: lessonId, user_id: user.id });
+  revalidatePath("/learn", "layout");
+  return { ok: true, message: existing ? "removed" : "added" };
+}
+
+const BLOCKED = [/guarantee/i, /assured return/i, /\b\d{2,}x\b/i, /double your money/i, /whatsapp me/i, /\b\d{10}\b/];
+
+export async function postComment(_prev: Result | null, form: FormData): Promise<Result> {
+  const { supabase, user } = await requireUser();
+  if (!supabase || !user) return { ok: false, message: "Please log in to comment." };
+  const body = String(form.get("body") ?? "").trim();
+  const companyId = String(form.get("company_id") ?? "");
+  if (body.length < 3) return { ok: false, message: "Write a little more." };
+  if (body.length > 2000) return { ok: false, message: "Please keep it under 2,000 characters." };
+  if (BLOCKED.some((r) => r.test(body))) {
+    return { ok: false, message: "Comments can't include return promises, tips or phone numbers." };
+  }
+  const { error } = await supabase.from("comments").insert({ company_id: companyId, user_id: user.id, body });
+  if (error) return { ok: false, message: "Could not post. Please try again." };
+  revalidatePath("/companies", "layout");
+  return { ok: true, message: "Posted." };
+}
+
+export async function hideComment(form: FormData) {
+  const { supabase, user } = await requireUser();
+  if (!supabase || !user) return;
+  await supabase.from("comments").update({ is_hidden: true }).eq("id", String(form.get("id")));
+  revalidatePath("/companies", "layout");
+}
+
+export async function recordKyc(docType: string, path: string): Promise<Result> {
+  const { supabase, user } = await requireUser();
+  if (!supabase || !user) return { ok: false, message: "Please log in." };
+  if (!path.startsWith(`${user.id}/`)) return { ok: false, message: "Invalid file." };
+  const { error } = await supabase.from("kyc_documents").insert({ user_id: user.id, doc_type: docType, storage_path: path });
+  if (error) return { ok: false, message: "Could not save the document." };
+  revalidatePath("/dashboard");
+  return { ok: true, message: "Uploaded. Our team will verify it." };
+}

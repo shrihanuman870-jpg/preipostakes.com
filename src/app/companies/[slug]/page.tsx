@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCompany, getMyUpvotes, getMyWatchlist, getPosts, getSession, isPaid } from "@/lib/data";
+import { getComments, getCompany, getMyUpvotes, getMyWatchlist, getPosts, getSession, isPaid } from "@/lib/data";
+import { Comments } from "@/components/comments";
 import { inr, shortDate } from "@/lib/format";
 import { CompanyMark, Paywall, RiskNote } from "@/components/ui";
 import { UpvoteButton } from "@/components/upvote-button";
@@ -29,7 +30,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
     getMyWatchlist(),
   ]);
   if (!company) notFound();
-  const news = await getPosts("news", { companyId: company.id, limit: 5 });
+  const [news, comments] = await Promise.all([getPosts("news", { companyId: company.id, limit: 5 }), getComments(company.id)]);
   const paid = isPaid(session.profile);
 
   const facts: [string, string][] = [
@@ -119,6 +120,13 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
             <h2 className="font-display text-xl font-bold">Latest news</h2>
             {news.length ? <PostList posts={news} compact /> : <p className="mt-3 text-[15px] text-muted">No news on this company yet.</p>}
           </section>
+
+          <Comments
+            companyId={company.id}
+            comments={comments}
+            loggedIn={Boolean(session.userId)}
+            staff={Boolean(session.profile && session.profile.role !== "member")}
+          />
 
           <RiskNote compact />
         </div>

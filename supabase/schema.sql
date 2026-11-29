@@ -163,6 +163,8 @@ create table if not exists public.posts (
   is_published boolean not null default true,
   cover_url text,
   consent_on_file boolean not null default false, -- stories: investor consent + proof of trade checked
+  external_id text unique,                        -- news imported automatically from the news API
+  auto_imported boolean not null default false,
   published_at timestamptz not null default now()
 );
 
@@ -300,3 +302,115 @@ create policy "kyc files own" on storage.objects for all
 -- The two views read through the base tables' rules for counts/cards.
 grant select on public.company_upvote_counts to anon, authenticated;
 grant select on public.post_cards to anon, authenticated;
+
+-- ─────────────────────────── Learn Academy ───────────────────────────
+create table if not exists public.courses (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  description text not null,
+  color text not null default '#0B1B2B',
+  sort integer not null default 0,
+  is_published boolean not null default true
+);
+
+create table if not exists public.lessons (
+  id uuid primary key default gen_random_uuid(),
+  course_id uuid not null references public.courses on delete cascade,
+  slug text not null,
+  title text not null,
+  video_url text,
+  body text,
+  is_free boolean not null default false,
+  sort integer not null default 0,
+  unique (course_id, slug)
+);
+
+create or replace view public.lesson_cards as
+  select l.id, l.course_id, l.slug, l.title, l.is_free, l.sort, (l.video_url is not null) as has_video
+  from public.lessons l join public.courses c on c.id = l.course_id where c.is_published;
+
+create table if not exists public.lesson_progress (
+  user_id uuid not null references auth.users on delete cascade default auth.uid(),
+  lesson_id uuid not null references public.lessons on delete cascade,
+  completed_at timestamptz not null default now(),
+  primary key (user_id, lesson_id)
+);
+
+alter table public.courses enable row level security;
+alter table public.lessons enable row level security;
+alter table public.lesson_progress enable row level security;
+
+drop policy if exists "courses read" on public.courses;
+create policy "courses read" on public.courses for select using (is_published or public.is_staff());
+drop policy if exists "courses staff" on public.courses;
+create policy "courses staff" on public.courses for all using (public.is_staff()) with check (public.is_staff());
+drop policy if exists "lessons read" on public.lessons;
+create policy "lessons read" on public.lessons for select using (is_free or public.is_paid_member());
+drop policy if exists "lessons staff" on public.lessons;
+create policy "lessons staff" on public.lessons for all using (public.is_staff()) with check (public.is_staff());
+drop policy if exists "progress own" on public.lesson_progress;
+create policy "progress own" on public.lesson_progress for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select on public.lesson_cards to anon, authenticated;
+
+-- ─────────────────────────── Expert calls ───────────────────────────
+create table if not exists public.call_slots (
+  id uuid primary key default gen_random_uuid(),
+  starts_at timestamptz not null,
+  duration_min integer not null default 30,
+  expert_name text not null default 'PreIPOStakes expert',
+  is_booked boolean not null default false
+);
+
+create table if not exists public.bookings (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles on delete cascade default auth.uid(),
+  slot_id uuid not null unique references public.call_slots on delete cascade,
+  topic text not null,
+  phone text not null,
+  meet_link text,
+  status text not null default 'confirmed' check (status in ('pending_payment', 'confirmed', 'completed', 'cancelled')),
+  razorpay_payment_id text,
+  notes text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.call_slots enable row level security;
+alter table public.bookings enable row level security;
+drop policy if exists "slots read" on public.call_slots;
+create policy "slots read" on public.call_slots for select using (auth.uid() is not null);
+drop policy if exists "slots staff" on public.call_slots;
+create policy "slots staff" on public.call_slots for all using (public.is_staff()) with check (public.is_staff());
+drop policy if exists "bookings own" on public.bookings;
+create policy "bookings own" on public.bookings for select using (user_id = auth.uid() or public.is_staff());
+drop policy if exists "bookings staff" on public.bookings;
+create policy "bookings staff" on public.bookings for update using (public.is_staff());
+-- Bookings are created by the server (after checking the plan or the payment), never directly by members.
+
+-- Elite members get 1 included call per calendar month.
+create or replace function public.included_calls_left(uid uuid)
+returns integer language sql stable security definer set search_path = public as $$
+  select case
+    when (select plan from profiles where id = uid) = 'elite'
+     and ((select plan_expires_at from profiles where id = uid) is null or (select plan_expires_at from profiles where id = uid) > now())
+    then greatest(0, 1 - (select count(*)::int from bookings
+                          where user_id = uid and razorpay_payment_id is null and status <> 'cancelled'
+                            and date_trunc('month', created_at) = date_trunc('month', now())))
+    else 0 end;
+$$;
+
+-- ─────────────────────────── Leaderboards ───────────────────────────
+create or replace view public.company_upvotes_recent as
+  select company_id,
+         count(*) filter (where created_at > now() - interval '7 days')::int as week,
+         count(*) filter (where created_at > now() - interval '30 days')::int as month
+  from public.upvotes group by company_id;
+grant select on public.company_upvotes_recent to anon, authenticated;
+
+-- Comment author names (public display name only).
+create or replace view public.comment_feed as
+  select c.id, c.company_id, c.body, c.created_at, coalesce(split_part(p.full_name, ' ', 1), 'Member') as author,
+         p.plan <> 'free' as is_member
+  from public.comments c join public.profiles p on p.id = c.user_id
+  where not c.is_hidden;
+grant select on public.comment_feed to anon, authenticated;

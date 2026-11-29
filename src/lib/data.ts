@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, isSupabaseConfigured } from "./supabase/server";
 import { seedCompanies } from "./seed";
+import { seedCourses } from "./courses-seed";
 import type { Company, CompanyPerson, Enquiry, Post, PostCard, PostType, PricePoint, Profile } from "./types";
 
 const COMPANY_COLS =
@@ -107,4 +108,129 @@ export async function getMyUpvotes(): Promise<Set<string>> {
   const supabase = await createClient();
   const { data } = await supabase.from("upvotes").select("company_id");
   return new Set((data ?? []).map((r) => r.company_id as string));
+}
+
+// ─────────────── Learn Academy ───────────────
+
+export type CourseCard = { id: string; slug: string; title: string; description: string; color: string; lessons: number };
+export type LessonCard = { id: string; slug: string; title: string; is_free: boolean; has_video: boolean };
+export type Lesson = LessonCard & { video_url: string | null; body: string | null };
+
+export async function getCourses(): Promise<CourseCard[]> {
+  if (!isSupabaseConfigured) {
+    return seedCourses.map((c) => ({ id: c.slug, slug: c.slug, title: c.title, description: c.description, color: c.color, lessons: c.lessons.length }));
+  }
+  const supabase = await createClient();
+  const [{ data: courses }, { data: lessons }] = await Promise.all([
+    supabase.from("courses").select("id, slug, title, description, color").order("sort"),
+    supabase.from("lesson_cards").select("course_id"),
+  ]);
+  return (courses ?? []).map((c) => ({ ...c, lessons: (lessons ?? []).filter((l) => l.course_id === c.id).length })) as CourseCard[];
+}
+
+export async function getCourse(slug: string) {
+  if (!isSupabaseConfigured) {
+    const c = seedCourses.find((x) => x.slug === slug);
+    if (!c) return null;
+    return {
+      course: { id: c.slug, slug: c.slug, title: c.title, description: c.description, color: c.color, lessons: c.lessons.length },
+      lessons: c.lessons.map((l) => ({ id: l.slug, slug: l.slug, title: l.title, is_free: l.is_free, has_video: !!l.video_url })),
+    };
+  }
+  const supabase = await createClient();
+  const { data: course } = await supabase.from("courses").select("id, slug, title, description, color").eq("slug", slug).maybeSingle();
+  if (!course) return null;
+  const { data: lessons } = await supabase
+    .from("lesson_cards")
+    .select("id, slug, title, is_free, has_video")
+    .eq("course_id", course.id)
+    .order("sort");
+  return { course: { ...(course as Omit<CourseCard, "lessons">), lessons: lessons?.length ?? 0 }, lessons: (lessons ?? []) as LessonCard[] };
+}
+
+/** Lesson content; RLS returns nothing for a paid lesson unless the visitor is a paying member. */
+export async function getLesson(courseSlug: string, lessonSlug: string): Promise<Lesson | null> {
+  if (!isSupabaseConfigured) {
+    const l = seedCourses.find((c) => c.slug === courseSlug)?.lessons.find((x) => x.slug === lessonSlug);
+    if (!l || !l.is_free) return null;
+    return { id: l.slug, slug: l.slug, title: l.title, is_free: l.is_free, has_video: !!l.video_url, video_url: l.video_url, body: l.body };
+  }
+  const supabase = await createClient();
+  const { data: course } = await supabase.from("courses").select("id").eq("slug", courseSlug).maybeSingle();
+  if (!course) return null;
+  const { data } = await supabase.from("lessons").select("id, slug, title, is_free, video_url, body").eq("course_id", course.id).eq("slug", lessonSlug).maybeSingle();
+  return data ? ({ ...data, has_video: !!data.video_url } as Lesson) : null;
+}
+
+export async function getMyCompletedLessons(): Promise<Set<string>> {
+  if (!isSupabaseConfigured) return new Set();
+  const supabase = await createClient();
+  const { data } = await supabase.from("lesson_progress").select("lesson_id");
+  return new Set((data ?? []).map((r) => r.lesson_id as string));
+}
+
+// ─────────────── Community ───────────────
+export type CommentRow = { id: string; body: string; created_at: string; author: string; is_member: boolean };
+
+export async function getComments(companyId: string): Promise<CommentRow[]> {
+  if (!isSupabaseConfigured) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("comment_feed")
+    .select("id, body, created_at, author, is_member")
+    .eq("company_id", companyId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  return (data ?? []) as CommentRow[];
+}
+
+export async function getLeaderboard(window: "week" | "month"): Promise<(Company & { votes: number })[]> {
+  const companies = await getCompanies();
+  if (!isSupabaseConfigured) return companies.map((c) => ({ ...c, votes: 0 }));
+  const supabase = await createClient();
+  const { data } = await supabase.from("company_upvotes_recent").select("company_id, week, month");
+  const byId = new Map((data ?? []).map((r) => [r.company_id as string, Number(r[window])]));
+  return companies.map((c) => ({ ...c, votes: byId.get(c.id) ?? 0 })).sort((a, b) => b.votes - a.votes);
+}
+
+// ─────────────── Expert calls ───────────────
+export type Slot = { id: string; starts_at: string; duration_min: number; expert_name: string };
+export type Booking = { id: string; topic: string; status: string; meet_link: string | null; call_slots: Slot | null };
+
+export async function getOpenSlots(): Promise<Slot[]> {
+  if (!isSupabaseConfigured) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("call_slots")
+    .select("id, starts_at, duration_min, expert_name")
+    .eq("is_booked", false)
+    .gt("starts_at", new Date().toISOString())
+    .order("starts_at")
+    .limit(40);
+  return (data ?? []) as Slot[];
+}
+
+export async function getMyBookings(): Promise<Booking[]> {
+  if (!isSupabaseConfigured) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("bookings")
+    .select("id, topic, status, meet_link, call_slots(id, starts_at, duration_min, expert_name)")
+    .order("created_at", { ascending: false });
+  return (data ?? []) as unknown as Booking[];
+}
+
+export async function includedCallsLeft(userId: string | null): Promise<number> {
+  if (!isSupabaseConfigured || !userId) return 0;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("included_calls_left", { uid: userId });
+  return Number(data ?? 0);
+}
+
+export type KycDoc = { id: string; doc_type: string; status: string; created_at: string };
+export async function getMyKyc(): Promise<KycDoc[]> {
+  if (!isSupabaseConfigured) return [];
+  const supabase = await createClient();
+  const { data } = await supabase.from("kyc_documents").select("id, doc_type, status, created_at").order("created_at", { ascending: false });
+  return (data ?? []) as KycDoc[];
 }

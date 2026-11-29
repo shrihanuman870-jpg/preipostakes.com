@@ -8,6 +8,7 @@ const NAV = [
   { href: "/insights", label: "Insights" },
   { href: "/stories", label: "Success stories" },
   { href: "/learn", label: "Learn" },
+  { href: "/calls", label: "Expert calls" },
   { href: "/plans", label: "Plans" },
 ];
 
@@ -33,7 +34,7 @@ export async function Header() {
           <Link href="/" aria-label="PreIPOStakes home" className="mr-auto">
             <Logo dark />
           </Link>
-          <nav className="hidden items-center gap-6 text-[15px] lg:flex">
+          <nav className="hidden items-center gap-5 text-[15px] xl:flex">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} className="text-[#DCE3EA] hover:text-gold">
                 {n.label}
@@ -58,7 +59,7 @@ export async function Header() {
               </Link>
             </div>
           )}
-          <details className="relative lg:hidden">
+          <details className="relative xl:hidden">
             <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-xl border border-navy-line text-white" aria-label="Menu">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M4 7h16M4 12h16M4 17h16" />

@@ -61,6 +61,11 @@ export async function ContentArticle({ slug, backHref, backLabel }: { slug: stri
         )}
       </div>
 
+      {card.source_url && paragraphs.length === 0 && !locked && (
+        <a href={card.source_url} target="_blank" rel="noopener noreferrer" className="inline-block rounded-xl bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-navy-2">
+          Read the full story at {card.source_name ?? "the source"} →
+        </a>
+      )}
       {card.source_url && (
         <p className="mt-8 text-[14px] text-muted">
           Source:{" "}

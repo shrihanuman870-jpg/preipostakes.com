@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMyEnquiries, getMyWatchlist, getSession, isPaid } from "@/lib/data";
+import { getMyBookings, getMyEnquiries, getMyKyc, getMyWatchlist, getSession, includedCallsLeft, isPaid } from "@/lib/data";
+import { KycUpload } from "@/components/kyc-upload";
 import { inr, shortDate } from "@/lib/format";
 import { signOut } from "@/app/actions";
 import { CompanyMark, EmptyState, Eyebrow } from "@/components/ui";
@@ -21,7 +22,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const { userId, email, profile } = await getSession();
   if (!userId) redirect("/login?next=/dashboard");
   const sp = await searchParams;
-  const [enquiries, watchlist] = await Promise.all([getMyEnquiries(), getMyWatchlist()]);
+  const [enquiries, watchlist, bookings, kyc, callsLeft] = await Promise.all([getMyEnquiries(), getMyWatchlist(), getMyBookings(), getMyKyc(), includedCallsLeft(userId)]);
   const paid = isPaid(profile);
   const staff = profile && profile.role !== "member";
   const firstName = (profile?.full_name ?? "").split(" ")[0] || "there";
@@ -31,6 +32,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       {sp.welcome && (
         <p className="mb-6 rounded-2xl bg-[#E3F4EC] p-4 text-[15px] text-[#0E6A4A]">
           Payment received. Your membership is active. Welcome aboard!
+        </p>
+      )}
+      {sp.booked && (
+        <p className="mb-6 rounded-2xl bg-[#E3F4EC] p-4 text-[15px] text-[#0E6A4A]">
+          Your expert call is booked. The Google Meet link will appear below and be emailed before the call.
         </p>
       )}
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -118,6 +124,47 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <EmptyState title="No enquiries yet" text="Open any company and send a buy or sell enquiry; it will show up here with its status." action={{ href: "/companies", label: "Browse companies" }} />
         )}
       </section>
+
+      <div className="mt-5 grid gap-5 md:grid-cols-2">
+        <section className="rounded-3xl border border-line bg-white p-7">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold">Expert calls</h2>
+            <Link href="/calls" className="text-[14.5px] font-semibold text-gold-deep hover:underline">Book a call</Link>
+          </div>
+          {callsLeft > 0 && <p className="mb-3 text-[14px] text-good">You have {callsLeft} included call this month.</p>}
+          {bookings.length ? (
+            <ul className="flex flex-col gap-3">
+              {bookings.map((b) => (
+                <li key={b.id} className="rounded-xl border border-line p-4">
+                  <div className="font-semibold">
+                    {b.call_slots ? new Date(b.call_slots.starts_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "—"}
+                    <span className="ml-2 text-[13px] font-normal capitalize text-muted">{b.status}</span>
+                  </div>
+                  <div className="text-[14px] text-body">{b.topic}</div>
+                  {b.meet_link && <a href={b.meet_link} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[14px] font-semibold text-gold-deep underline">Join Google Meet</a>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[15px] text-muted">No calls booked yet.</p>
+          )}
+        </section>
+        <section className="rounded-3xl border border-line bg-white p-7">
+          <h2 className="mb-1 font-display text-lg font-bold">KYC documents</h2>
+          <p className="mb-4 text-[14px] text-muted">Upload only if our team asks, to take an enquiry forward. Stored privately; only you and our team can see them.</p>
+          {kyc.length > 0 && (
+            <ul className="mb-4 flex flex-col gap-2 text-[14.5px]">
+              {kyc.map((k) => (
+                <li key={k.id} className="flex justify-between rounded-lg bg-ivory px-3 py-2">
+                  <span className="uppercase">{k.doc_type.replace("_", " ")}</span>
+                  <span className={k.status === "verified" ? "font-semibold text-good" : k.status === "rejected" ? "text-[#9B1C1C]" : "text-muted"}>{k.status}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <KycUpload userId={userId} />
+        </section>
+      </div>
 
       <section className="mt-5 rounded-3xl border border-line bg-white p-7">
         <h2 className="mb-4 font-display text-lg font-bold">Watchlist</h2>

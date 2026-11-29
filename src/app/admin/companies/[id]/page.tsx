@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { saveCompany } from "@/app/admin/actions";
+import { Area, Card, Check, Field, SaveButton, Select } from "@/components/admin-ui";
+
+export default async function EditCompany({ params }: PageProps<"/admin/companies/[id]">) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const isNew = id === "new";
+  const { data: c } = isNew ? { data: null } : await supabase.from("companies").select("*").eq("id", id).maybeSingle();
+  if (!isNew && !c) notFound();
+  const { data: people } = isNew ? { data: [] } : await supabase.from("company_people").select("name, role").eq("company_id", id).order("sort");
+
+  return (
+    <form action={saveCompany} className="flex flex-col gap-5">
+      <Link href="/admin/companies" className="text-[14px] text-muted">← All companies</Link>
+      {c && <input type="hidden" name="id" value={c.id} />}
+      <Card title={isNew ? "Add company" : `Edit ${c!.name}`}>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="Company name" name="name" defaultValue={c?.name} required />
+          <Field label="URL slug" name="slug" defaultValue={c?.slug} hint="Leave blank to create from the name" />
+          <Field label="Short name / logo letters" name="short_name" defaultValue={c?.short_name} placeholder="OYO" />
+          <Field label="Brand colour" name="brand_color" type="color" defaultValue={c?.brand_color ?? "#0B1B2B"} />
+          <Field label="Sector" name="sector" defaultValue={c?.sector} placeholder="Quick commerce" required />
+          <Select label="Sector group (filter)" name="sector_group" defaultValue={c?.sector_group} options={[["Consumer", "Consumer"], ["Finance", "Finance"], ["Energy", "Energy"], ["Defence & tech", "Defence & tech"]]} />
+          <div className="md:col-span-2"><Field label="One-line tagline" name="tagline" defaultValue={c?.tagline} required /></div>
+          <Field label="Logo image URL" name="logo_url" defaultValue={c?.logo_url} hint="Optional. Square PNG works best." />
+          <Field label="ISIN" name="isin" defaultValue={c?.isin} />
+        </div>
+      </Card>
+      <Card title="Price & IPO">
+        <div className="grid gap-4 md:grid-cols-4">
+          <Field label="Indicative price (₹)" name="indicative_price" type="number" step="0.01" defaultValue={c?.indicative_price} hint="Every change is saved to price history" />
+          <Field label="Minimum lot (shares)" name="min_lot" type="number" defaultValue={c?.min_lot} />
+          <Field label="Valuation" name="valuation_text" defaultValue={c?.valuation_text} placeholder="$2.5–3.5 bn" />
+          <Field label="IPO status" name="ipo_status" defaultValue={c?.ipo_status} placeholder="DRHP filed" />
+        </div>
+      </Card>
+      <Card title="Profile">
+        <div className="flex flex-col gap-4">
+          <Area label="About" name="about" defaultValue={c?.about} />
+          <Area label="Business model" name="business_model" defaultValue={c?.business_model} />
+          <Area label="Board & key people (members only)" name="people" rows={5} defaultValue={(people ?? []).map((p) => `${p.name} — ${p.role}`).join("\n")} hint="One per line: Name — Role" />
+        </div>
+      </Card>
+      <Card>
+        <div className="flex flex-wrap items-center gap-6">
+          <Check label="Published on site" name="is_published" defaultChecked={c?.is_published ?? true} />
+          <Check label="Company of the day" name="is_featured" defaultChecked={c?.is_featured} />
+          <span className="ml-auto"><SaveButton /></span>
+        </div>
+      </Card>
+    </form>
+  );
+}

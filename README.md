@@ -17,7 +17,10 @@ Built with Next.js 16 (App Router) · Tailwind CSS 4 · Supabase (Google login, 
 | Plans | `/plans` | Explorer (free), Pro, Elite via Razorpay |
 | Login | `/login` | Google + email link |
 | Dashboard | `/dashboard` | Plan, profile, enquiries with status, watchlist |
-| Admin | `/admin` | Staff only: members, enquiries CRM with status and notes |
+| Expert calls | `/calls` | Book 30-min slots; Elite gets 1/month included, others pay via Razorpay |
+| Leaderboard | `/leaderboard` | Most upvoted companies this week / month |
+| Learn lessons | `/learn/[course]/[lesson]` | YouTube video + notes, progress tracking, first lesson free |
+| Admin | `/admin/*` | Enquiries CRM, companies & prices, news & content, courses, calls, members & KYC |
 | Legal | `/legal/terms`, `privacy`, `refund`, `risk` | Drafts for counsel review |
 
 The site runs in **demo mode** until Supabase keys are added: it shows the 21 starter companies and turns login/payments off.

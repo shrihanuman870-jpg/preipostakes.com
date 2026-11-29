@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getSession } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { shortDate } from "@/lib/format";
 import { updateEnquiryStatus } from "@/app/actions";
@@ -31,9 +29,6 @@ const STATUSES = [
 ];
 
 export default async function AdminPage() {
-  const { profile } = await getSession();
-  if (!profile || profile.role === "member") redirect("/dashboard");
-
   const supabase = await createClient();
   const [{ data: rows }, { count: members }, { count: paidMembers }] = await Promise.all([
     supabase
@@ -48,7 +43,7 @@ export default async function AdminPage() {
   const open = enquiries.filter((e) => !["completed", "closed"].includes(e.status)).length;
 
   return (
-    <div className="mx-auto max-w-[1240px] px-5 py-12">
+    <div>
       <Eyebrow>Admin</Eyebrow>
       <h1 className="mt-2 font-display text-3xl font-bold tracking-tight">Team dashboard</h1>
 
@@ -118,10 +113,6 @@ export default async function AdminPage() {
         </div>
       </section>
 
-      <p className="mt-6 text-[14px] leading-relaxed text-muted">
-        Companies, prices, news, insights and stories are edited in Supabase → Table Editor for now (see SETUP.md).
-        A full content editor here is planned for phase 2.
-      </p>
     </div>
   );
 }
