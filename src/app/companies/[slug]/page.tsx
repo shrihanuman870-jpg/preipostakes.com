@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getComments, getCompany, getMyUpvotes, getMyWatchlist, getPosts, getSession, isPaid } from "@/lib/data";
+import { getAlerts, getComments, getCompany, getCompanyProfile, getMyUpvotes, getMyWatchlist, getPosts, getSession, isPaid } from "@/lib/data";
+import { AlertList } from "@/components/alert-list";
 import { Comments } from "@/components/comments";
 import { inr, shortDate } from "@/lib/format";
 import { CompanyMark, Paywall, RiskNote } from "@/components/ui";
@@ -30,8 +31,24 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
     getMyWatchlist(),
   ]);
   if (!company) notFound();
-  const [news, comments] = await Promise.all([getPosts("news", { companyId: company.id, limit: 5 }), getComments(company.id)]);
+  const [news, comments, profile, alerts] = await Promise.all([
+    getPosts("news", { companyId: company.id, limit: 5 }),
+    getComments(company.id),
+    getCompanyProfile(company.id, company.slug),
+    getAlerts({ companyId: company.id }),
+  ]);
+  const critical = alerts.filter((a) => a.severity === "critical");
   const paid = isPaid(session.profile);
+
+  const glance: [string, string | null][] = [
+    ["Founded", profile?.founded ?? null],
+    ["Headquarters", profile?.headquarters ?? null],
+    ["Sector", company.sector],
+    ["ISIN", company.isin],
+  ];
+  const metrics = profile?.key_metrics ?? [];
+  const shownMetrics = paid ? metrics : metrics.slice(0, 3);
+  const shownAlerts = paid ? alerts : alerts.slice(0, 3);
 
   const facts: [string, string][] = [
     ["Indicative price", inr(company.indicative_price) ?? "On request"],
@@ -84,16 +101,113 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
             ))}
           </section>
 
+          {critical.length > 0 && (
+            <section role="alert" className="rounded-3xl border-2 border-[#F3B8B2] bg-[#FDECEA] p-6">
+              <div className="flex items-center gap-2 font-display text-lg font-bold text-[#A3231A]">
+                <span className="live-dot h-2.5 w-2.5 rounded-full bg-[#D93025]" aria-hidden="true" /> Critical alert
+              </div>
+              <ul className="mt-2 flex flex-col gap-1.5 text-[15px] text-[#5C1A14]">
+                {critical.map((a) => (
+                  <li key={a.id}><strong>{a.title}.</strong> {a.body}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <section className="rounded-3xl border border-line bg-white p-7">
-            <h2 className="font-display text-xl font-bold">About</h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-xl font-bold">Company profile</h2>
+              {profile?.profile_updated_at && <span className="text-[13px] text-muted">Research updated {shortDate(profile.profile_updated_at)}</span>}
+            </div>
             <p className="mt-3 text-[15.5px] leading-relaxed text-body">
               {company.about ?? `${company.name}: ${company.tagline}. The full profile is being prepared by our research team.`}
             </p>
             {company.business_model && (
               <>
-                <h3 className="mt-6 font-display text-lg font-semibold">Business model</h3>
+                <h3 className="mt-6 font-display text-lg font-semibold">How it makes money</h3>
                 <p className="mt-2 text-[15.5px] leading-relaxed text-body">{company.business_model}</p>
               </>
+            )}
+            <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-line pt-5 text-[14.5px] md:grid-cols-4">
+              {glance.filter(([, v]) => v).map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-[12.5px] uppercase tracking-wider text-muted">{k}</dt>
+                  <dd className="mt-0.5 font-semibold">{v}</dd>
+                </div>
+              ))}
+              {profile?.website && (
+                <div>
+                  <dt className="text-[12.5px] uppercase tracking-wider text-muted">Website</dt>
+                  <dd className="mt-0.5 font-semibold">
+                    <a href={`https://${profile.website.replace(/^https?:\/\//, "")}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{profile.website}</a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </section>
+
+          {metrics.length > 0 && (
+            <section className="rounded-3xl bg-navy p-7 text-white">
+              <h2 className="font-display text-xl font-bold">Key numbers</h2>
+              <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
+                {shownMetrics.map((m) => (
+                  <div key={m.label} className="rounded-2xl border border-white/10 bg-white/[.06] p-4">
+                    <div className="text-[12.5px] uppercase tracking-wider text-mist">{m.label}</div>
+                    <div className="mt-1 font-display text-2xl font-bold text-gold">{m.value}</div>
+                    {m.note && <div className="mt-0.5 text-[13px] text-mist">{m.note}</div>}
+                  </div>
+                ))}
+              </div>
+              {!paid && metrics.length > 3 && (
+                <p className="mt-4 text-[14px] text-mist">
+                  + {metrics.length - 3} more numbers for members. <Link href="/plans" className="font-semibold text-gold underline underline-offset-2">See plans</Link>
+                </p>
+              )}
+            </section>
+          )}
+
+          {profile && (profile.risks.length > 0 || profile.strengths.length > 0) && (
+            <section className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-3xl border border-line bg-white p-7">
+                <h2 className="font-display text-xl font-bold">What looks good</h2>
+                {paid ? (
+                  profile.strengths.length ? (
+                    <ul className="mt-3 flex flex-col gap-2.5 text-[15px] leading-relaxed text-body">
+                      {profile.strengths.map((t) => (
+                        <li key={t} className="flex gap-2.5"><span className="mt-0.5 font-bold text-good">+</span>{t}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 text-[15px] text-muted">We don&apos;t see clear positives right now.</p>
+                  )
+                ) : (
+                  <p className="mt-3 text-[15px] text-muted">
+                    Our analysts&apos; view of the strengths is for members. <Link href="/plans" className="font-semibold text-ink underline underline-offset-2">Unlock with Pro</Link>
+                  </p>
+                )}
+              </div>
+              <div className="rounded-3xl border border-[#F3D9B0] bg-[#FFFaF1] p-7">
+                <h2 className="font-display text-xl font-bold">Risks to know</h2>
+                <ul className="mt-3 flex flex-col gap-2.5 text-[15px] leading-relaxed text-body">
+                  {profile.risks.map((t) => (
+                    <li key={t} className="flex gap-2.5"><span className="mt-0.5 font-bold text-[#B26B00]">!</span>{t}</li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
+
+          <section id="alerts" className="rounded-3xl border border-line bg-white p-7">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-xl font-bold">Alerts</h2>
+              <Link href="/alerts" className="text-[14px] font-semibold text-ink underline underline-offset-2">All company alerts →</Link>
+            </div>
+            <AlertList alerts={shownAlerts} showCompany={false} />
+            {!paid && alerts.length > 3 && (
+              <p className="mt-4 text-[14px] text-muted">
+                {alerts.length - 3} older alerts for members. Pro members also see alerts for their watchlist on the dashboard.{" "}
+                <Link href="/plans" className="font-semibold text-ink underline underline-offset-2">See plans</Link>
+              </p>
             )}
           </section>
 
@@ -104,7 +218,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
                 <PriceChart points={prices} />
               </section>
               <section className="rounded-3xl border border-line bg-white p-7">
-                <h2 className="mb-4 font-display text-xl font-bold">Board &amp; key people</h2>
+                <h2 className="mb-4 font-display text-xl font-bold">Leadership</h2>
                 {people.length ? (
                   <ul className="grid gap-3 sm:grid-cols-2">
                     {people.map((p) => (
@@ -121,8 +235,8 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
             </>
           ) : (
             <Paywall
-              title="Price history, board, investors and research"
-              text="Pro and Elite members see the full profile: indicative price history, board and investors, research notes and documents."
+              title="Price history and leadership"
+              text="Pro and Elite members see the indicative price history, leadership, all key numbers, our view of the strengths and the full alert history."
             />
           )}
 
@@ -130,6 +244,20 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
             <h2 className="font-display text-xl font-bold">Latest news</h2>
             {news.length ? <PostList posts={news} compact /> : <p className="mt-3 text-[15px] text-muted">No news on this company yet.</p>}
           </section>
+
+          {profile && profile.profile_sources.length > 0 && (
+            <section className="rounded-3xl border border-line bg-white p-7">
+              <h2 className="font-display text-lg font-bold">Sources for this profile</h2>
+              <ul className="mt-3 flex flex-col gap-1.5 text-[14.5px]">
+                {profile.profile_sources.map((src) => (
+                  <li key={src.url}>
+                    <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-body underline underline-offset-2 hover:text-ink">{src.name} ↗</a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[13px] text-muted">Figures come from public reports and may be unaudited or out of date. This is information, not investment advice.</p>
+            </section>
+          )}
 
           <Comments
             companyId={company.id}

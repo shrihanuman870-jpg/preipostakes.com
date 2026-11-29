@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/server";
 const TABS = [
   ["/admin", "Overview"],
   ["/admin/companies", "Companies"],
+  ["/admin/alerts", "Alerts"],
   ["/admin/posts", "News & content"],
   ["/admin/courses", "Courses"],
   ["/admin/calls", "Expert calls"],

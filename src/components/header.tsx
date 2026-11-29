@@ -4,6 +4,7 @@ import { Logo } from "./ui";
 
 const NAV = [
   { href: "/companies", label: "Companies" },
+  { href: "/alerts", label: "Alerts" },
   { href: "/news", label: "Daily news" },
   { href: "/insights", label: "Insights" },
   { href: "/stories", label: "Success stories" },
@@ -34,7 +35,7 @@ export async function Header() {
           <Link href="/" aria-label="PreIPOStakes home" className="mr-auto">
             <Logo dark />
           </Link>
-          <nav className="hidden items-center gap-5 text-[15px] xl:flex">
+          <nav className="hidden items-center gap-4 text-[14.5px] xl:flex">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} className="text-[#DCE3EA] hover:text-gold">
                 {n.label}

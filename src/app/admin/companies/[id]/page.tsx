@@ -41,7 +41,16 @@ export default async function EditCompany({ params }: PageProps<"/admin/companie
         <div className="flex flex-col gap-4">
           <Area label="About" name="about" defaultValue={c?.about} />
           <Area label="Business model" name="business_model" defaultValue={c?.business_model} />
-          <Area label="Board & key people (members only)" name="people" rows={5} defaultValue={(people ?? []).map((p) => `${p.name} — ${p.role}`).join("\n")} hint="One per line: Name — Role" />
+          <div className="grid gap-4 md:grid-cols-3">
+            <Field label="Founded" name="founded" defaultValue={c?.founded} placeholder="2015" />
+            <Field label="Headquarters" name="headquarters" defaultValue={c?.headquarters} placeholder="Mumbai, Maharashtra" />
+            <Field label="Website" name="website" defaultValue={c?.website} placeholder="example.com" />
+          </div>
+          <Area label="Key numbers" name="key_metrics" rows={6} defaultValue={((c?.key_metrics ?? []) as { label: string; value: string; note?: string }[]).map((m) => [m.label, m.value, m.note].filter(Boolean).join(" | ")).join("\n")} hint="One per line: Label | Value | note (note optional). First 3 are free, the rest are for members." />
+          <Area label="What looks good (members only)" name="strengths" rows={4} defaultValue={(c?.strengths ?? []).join("\n")} hint="One point per line" />
+          <Area label="Risks to know (shown to everyone)" name="risks" rows={4} defaultValue={(c?.risks ?? []).join("\n")} hint="One point per line" />
+          <Area label="Sources" name="profile_sources" rows={3} defaultValue={((c?.profile_sources ?? []) as { name: string; url: string }[]).map((x) => `${x.name} | ${x.url}`).join("\n")} hint="One per line: Name | https://link" />
+          <Area label="Leadership (members only)" name="people" rows={5} defaultValue={(people ?? []).map((p) => `${p.name} — ${p.role}`).join("\n")} hint="One per line: Name — Role" />
         </div>
       </Card>
       <Card>

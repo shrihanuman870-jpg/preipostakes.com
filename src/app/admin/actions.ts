@@ -60,6 +60,29 @@ export async function saveCompany(form: FormData) {
     const { data } = await supabase.from("companies").insert(row).select("id").single();
     companyId = data?.id ?? null;
   }
+  // Research profile (needs supabase/UPDATE_3_profiles_alerts.sql). Saved separately so the basics still save without it.
+  if (companyId && form.has("key_metrics")) {
+    const lines = (k: string) => String(form.get(k) ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+    await supabase
+      .from("companies")
+      .update({
+        founded: str(form, "founded"),
+        headquarters: str(form, "headquarters"),
+        website: str(form, "website"),
+        key_metrics: lines("key_metrics").map((l) => {
+          const [label, value, note] = l.split("|").map((x) => x.trim());
+          return note ? { label, value: value ?? "", note } : { label, value: value ?? "" };
+        }),
+        strengths: lines("strengths"),
+        risks: lines("risks"),
+        profile_sources: lines("profile_sources").map((l) => {
+          const [name, url] = l.split("|").map((x) => x.trim());
+          return { name, url: url ?? name };
+        }),
+        profile_updated_at: new Date().toISOString().slice(0, 10),
+      })
+      .eq("id", companyId);
+  }
   // Board & key people: one per line, "Name — Role"
   if (companyId) {
     const people = String(form.get("people") ?? "")
@@ -230,4 +253,26 @@ export async function kycLink(path: string) {
   const { supabase } = await staff();
   const { data } = await supabase.storage.from("kyc").createSignedUrl(path, 300);
   return data?.signedUrl ?? null;
+}
+
+// ─────────── Company alerts ───────────
+export async function saveAlert(form: FormData) {
+  const { supabase } = await staff();
+  await supabase.from("company_alerts").insert({
+    company_id: str(form, "company_id"),
+    kind: str(form, "kind") ?? "business",
+    severity: str(form, "severity") ?? "info",
+    title: str(form, "title") ?? "Update",
+    body: str(form, "body"),
+    alert_date: str(form, "alert_date") ?? new Date().toISOString().slice(0, 10),
+    source_name: str(form, "source_name"),
+    source_url: str(form, "source_url"),
+  });
+  revalidatePath("/", "layout");
+}
+
+export async function deleteAlert(form: FormData) {
+  const { supabase } = await staff();
+  await supabase.from("company_alerts").delete().eq("id", Number(form.get("id")));
+  revalidatePath("/", "layout");
 }

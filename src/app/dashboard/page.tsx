@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMyBookings, getMyEnquiries, getMyKyc, getMyWatchlist, getSession, includedCallsLeft, isPaid } from "@/lib/data";
+import { getAlerts, getMyBookings, getMyEnquiries, getMyKyc, getMyWatchlist, getSession, includedCallsLeft, isPaid } from "@/lib/data";
 import { KycUpload } from "@/components/kyc-upload";
 import { inr, shortDate } from "@/lib/format";
 import { signOut } from "@/app/actions";
 import { CompanyMark, EmptyState, Eyebrow } from "@/components/ui";
 import { ProfileForm } from "@/components/profile-form";
+import { AlertList } from "@/components/alert-list";
 
 export const metadata: Metadata = { title: "My dashboard" };
 
@@ -24,6 +25,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const sp = await searchParams;
   const [enquiries, watchlist, bookings, kyc, callsLeft] = await Promise.all([getMyEnquiries(), getMyWatchlist(), getMyBookings(), getMyKyc(), includedCallsLeft(userId)]);
   const paid = isPaid(profile);
+  const watchAlerts = paid && watchlist.length ? await getAlerts({ companyIds: watchlist.map((w) => w.id), limit: 8 }) : [];
   const staff = profile && profile.role !== "member";
   const firstName = (profile?.full_name ?? "").split(" ")[0] || "there";
 
@@ -184,6 +186,23 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           </ul>
         ) : (
           <p className="text-[15px] text-muted">Tap “+ Watchlist” on any company to follow it here.</p>
+        )}
+      </section>
+
+      <section className="mt-5 rounded-3xl border border-line bg-white p-7">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-display text-lg font-bold">Alerts on your watchlist</h2>
+          <Link href={paid ? "/alerts?mine=1" : "/alerts"} className="text-[14px] font-semibold underline underline-offset-2">All alerts →</Link>
+        </div>
+        {!paid ? (
+          <p className="text-[15px] text-muted">
+            Pro and Elite members see results, IPO steps, price moves and red flags for the companies they follow, right here.{" "}
+            <Link href="/plans" className="font-semibold text-ink underline underline-offset-2">See plans</Link>
+          </p>
+        ) : watchlist.length ? (
+          <AlertList alerts={watchAlerts} compact />
+        ) : (
+          <p className="text-[15px] text-muted">Add companies to your watchlist to get their alerts here.</p>
         )}
       </section>
     </div>

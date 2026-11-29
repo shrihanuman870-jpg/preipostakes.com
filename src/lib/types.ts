@@ -24,6 +24,33 @@ export type Company = {
 };
 
 export type CompanyPerson = { name: string; role: string };
+
+export type CompanyProfile = {
+  founded: string | null;
+  headquarters: string | null;
+  website: string | null;
+  key_metrics: { label: string; value: string; note?: string }[];
+  strengths: string[];
+  risks: string[];
+  profile_sources: { name: string; url: string }[];
+  profile_updated_at: string | null;
+};
+
+export type AlertSeverity = "positive" | "info" | "warning" | "critical";
+
+export type CompanyAlert = {
+  id: string;
+  company_id: string | null;
+  kind: string;
+  severity: AlertSeverity;
+  title: string;
+  body: string | null;
+  alert_date: string;
+  source_name: string | null;
+  source_url: string | null;
+  is_auto?: boolean;
+  company?: { slug: string; name: string; short_name: string; logo_url: string | null; brand_color: string } | null;
+};
 export type PricePoint = { price: number; recorded_on: string };
 
 export type PostType = "news" | "insight" | "story" | "case_study";

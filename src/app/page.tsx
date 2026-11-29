@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getCompanies, getCourses, getMyUpvotes, getPosts } from "@/lib/data";
+import { getAlerts, getCompanies, getCourses, getMyUpvotes, getPosts } from "@/lib/data";
+import { AlertList } from "@/components/alert-list";
 import { inr, PLANS } from "@/lib/format";
 import { CompanyFeed } from "@/components/company-feed";
 import { FeaturedPost, PostList } from "@/components/post-list";
@@ -46,14 +47,17 @@ function FloatCard({ c, cls, seed }: { c: Company; cls: string; seed: number }) 
 }
 
 export default async function Home() {
-  const [companies, voted, news, insights, stories, courses] = await Promise.all([
+  const [companies, voted, news, insights, stories, courses, alerts] = await Promise.all([
     getCompanies(),
     getMyUpvotes(),
     getPosts("news", { limit: 5 }),
     getPosts("insight", { limit: 4 }),
     getPosts("case_study", { limit: 3 }),
     getCourses(),
+    getAlerts({ limit: 40 }),
   ]);
+  const critical = alerts.filter((a) => a.severity === "critical");
+  const latestAlerts = [...critical, ...alerts.filter((a) => a.severity !== "critical")].slice(0, 6);
   const priced = companies.filter((c) => c.indicative_price);
   const pick = (slug: string, i: number) => companies.find((c) => c.slug === slug) ?? priced[i] ?? companies[i];
   const floats = [pick("oravel-stays-oyo", 0), pick("zepto", 1), pick("garuda-aerospace", 2)].filter(Boolean);
@@ -153,6 +157,27 @@ export default async function Home() {
             </div>
           </Reveal>
         </aside>
+      </section>
+
+      {/* ───────── Alerts ───────── */}
+      <section className="border-y border-line bg-white py-16">
+        <div className="mx-auto max-w-[1240px] px-5">
+          <Reveal>
+            <SectionTitle eyebrow="Alerts desk" title="What changed this month">
+              <Link href="/alerts" className="text-[15px] font-semibold text-gold-deep hover:underline">
+                All {alerts.length} alerts →
+              </Link>
+            </SectionTitle>
+            <p className="-mt-2 mb-6 max-w-[720px] text-[15.5px] text-muted">
+              Results, IPO steps, funding, corporate actions and red flags across every company we cover, each with its source.
+              {critical.length > 0 && <> <strong className="text-[#A3231A]">{critical.length} critical</strong> right now.</>}
+            </p>
+            <div className="grid gap-3 md:grid-cols-2">
+              <AlertList alerts={latestAlerts.slice(0, 3)} compact />
+              <AlertList alerts={latestAlerts.slice(3, 6)} compact />
+            </div>
+          </Reveal>
+        </div>
       </section>
 
       {/* ───────── Learn ───────── */}

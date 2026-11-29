@@ -25,7 +25,7 @@ export function WatchButton({ companyId, watching }: { companyId: string; watchi
             setMsg("");
           })
         }
-        className={`min-h-11 rounded-xl border px-4 text-sm font-semibold ${on ? "border-navy bg-navy text-white" : "border-line-2 bg-white hover:border-navy"}`}
+        className={`min-h-11 rounded-xl border px-4 text-sm font-semibold ${on ? "border-navy bg-navy text-white" : "border-line-2 bg-white text-ink hover:border-navy"}`}
       >
         {on ? "✓ Watching" : "+ Watchlist"}
       </button>
