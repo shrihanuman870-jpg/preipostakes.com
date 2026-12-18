@@ -7,6 +7,7 @@ import { RiskNote } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Company alerts",
   description: "Results, IPO filings, funding rounds, price moves and red flags for every unlisted company we cover.",
+  alternates: { canonical: "/alerts" },
 };
 
 const FILTERS = [

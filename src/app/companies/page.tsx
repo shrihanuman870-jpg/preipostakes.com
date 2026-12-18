@@ -8,7 +8,8 @@ import { Reveal } from "@/components/reveal";
 
 export const metadata: Metadata = {
   title: "Unlisted & pre-IPO companies",
-  description: "Browse and upvote India's most-watched unlisted and pre-IPO companies, with indicative prices.",
+  description: "Indicative share prices, profiles, key numbers, risks and alerts for India's top unlisted and pre-IPO companies: OYO, Zepto, PharmEasy, MSE and more.",
+  alternates: { canonical: "/companies" },
 };
 
 export default async function CompaniesPage() {

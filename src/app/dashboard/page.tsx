@@ -10,7 +10,7 @@ import { ProfileForm } from "@/components/profile-form";
 import { AlertList } from "@/components/alert-list";
 import { AccessCodeForm } from "@/components/access-code-form";
 
-export const metadata: Metadata = { title: "My dashboard" };
+export const metadata: Metadata = { title: "My dashboard", robots: { index: false, follow: false } };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   new: { label: "New", cls: "bg-[#EAF0F7] text-[#1E4E8C]" },

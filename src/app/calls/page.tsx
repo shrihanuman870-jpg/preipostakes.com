@@ -5,7 +5,11 @@ import { CALL_PRICE_INR } from "@/lib/razorpay";
 import { CallBooker } from "@/components/call-booker";
 import { Eyebrow } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Expert calls", description: "Book a 30-minute call to understand a company, the process and the risks." };
+export const metadata: Metadata = {
+  title: "Book an expert call on unlisted shares",
+  description: "Book a 30-minute call with an expert to understand an unlisted company, the buying process, documents and risks.",
+  alternates: { canonical: "/calls" },
+};
 
 export default async function CallsPage() {
   const { userId, email, profile } = await getSession();

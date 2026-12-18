@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getAlerts, getCompanies, getCourses, getMyUpvotes, getPosts } from "@/lib/data";
 import { AlertList } from "@/components/alert-list";
+import { Faq, SiteJsonLd } from "@/components/faq";
 import { inr, PLANS } from "@/lib/format";
 import { CompanyFeed } from "@/components/company-feed";
 import { FeaturedPost, PostList } from "@/components/post-list";
@@ -66,6 +67,7 @@ export default async function Home() {
 
   return (
     <>
+      <SiteJsonLd />
       {/* ───────── Hero ───────── */}
       <section className="grain relative overflow-hidden bg-navy">
         <div aria-hidden="true" className="mesh pointer-events-none absolute -left-40 -top-40 h-[620px] w-[620px] rounded-full opacity-40 blur-3xl" style={{ background: "radial-gradient(circle, #1E4E8C 0%, transparent 65%)" }} />
@@ -91,23 +93,23 @@ export default async function Home() {
               Live indicative prices, daily pre-IPO news, video courses, real investor stories and expert calls. Everything
               you need to invest in unlisted shares with your eyes open.
             </p>
-            <div className="rise-3 mt-9 flex flex-wrap gap-3">
-              <Link href="/login" className="rounded-2xl bg-gold px-7 py-4 text-[16px] font-bold text-navy shadow-[0_12px_30px_-10px_#E9C46A] transition hover:-translate-y-0.5 hover:brightness-95">
+            <div className="rise-3 mt-9 grid gap-3 sm:flex sm:flex-wrap">
+              <Link href="/login" className="rounded-2xl bg-gold px-7 py-4 text-center text-[16px] font-bold text-navy shadow-[0_12px_30px_-10px_#E9C46A] transition hover:-translate-y-0.5 hover:brightness-95">
                 Join free
               </Link>
-              <Link href="/companies" className="rounded-2xl border border-[#3A4E63] bg-white/5 px-7 py-4 text-[16px] font-semibold text-white backdrop-blur transition hover:border-mist">
+              <Link href="/companies" className="rounded-2xl border border-[#3A4E63] bg-white/5 px-7 py-4 text-center text-[16px] font-semibold text-white backdrop-blur transition hover:border-mist">
                 Explore {companies.length} companies →
               </Link>
             </div>
-            <dl className="rise-3 mt-12 grid max-w-[520px] grid-cols-3 gap-4">
+            <dl className="rise-3 mt-10 grid max-w-[520px] grid-cols-3 gap-2.5 sm:mt-12 sm:gap-4">
               {[
                 [String(companies.length), "companies tracked"],
                 [String(lessons), "video lessons"],
                 ["Daily", "pre-IPO news"],
               ].map(([n, l]) => (
-                <div key={l} className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+                <div key={l} className="rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur sm:p-4">
                   <dt className="sr-only">{l}</dt>
-                  <dd className="font-display text-3xl font-bold text-white">{n}</dd>
+                  <dd className="font-display text-2xl font-bold text-white sm:text-3xl">{n}</dd>
                   <dd className="mt-1 text-[12.5px] text-mist">{l}</dd>
                 </div>
               ))}
@@ -276,12 +278,12 @@ export default async function Home() {
             </p>
           </Reveal>
           <Reveal delay={120} className="flex flex-wrap gap-4">
-            <div className="w-56 rounded-3xl border border-navy-line bg-navy-2 p-6">
+            <div className="w-full rounded-3xl border border-navy-line bg-navy-2 p-6 sm:w-56">
               <div className="text-[14px] text-mist">Pro · billed yearly</div>
               <div className="mt-1 font-display text-4xl font-bold">₹{PLANS.pro.yearlyPerMonth}<span className="text-sm font-medium text-mist">/mo</span></div>
               <div className="mt-1 text-[13px] text-mist">or ₹{PLANS.pro.monthly} month-to-month</div>
             </div>
-            <div className="w-56 rounded-3xl bg-gold p-6 text-navy">
+            <div className="w-full rounded-3xl bg-gold p-6 text-navy sm:w-56">
               <div className="text-[14px] font-semibold">Elite · billed yearly</div>
               <div className="mt-1 font-display text-4xl font-bold">₹{PLANS.elite.yearlyPerMonth}<span className="text-sm font-medium">/mo</span></div>
               <div className="mt-1 text-[13px]">includes a monthly expert call</div>
@@ -291,6 +293,7 @@ export default async function Home() {
         </div>
       </section>
 
+      <Faq />
       <section className="mx-auto max-w-[1240px] px-5 py-14">
         <RiskNote />
       </section>

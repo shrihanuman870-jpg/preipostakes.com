@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { ContentIndex } from "@/components/content-pages";
 
-export const metadata: Metadata = { title: "Insights", description: "Research notes, IPO pipeline trackers and sector explainers on unlisted companies." };
+export const metadata: Metadata = {
+  title: "Insights on unlisted & pre-IPO investing",
+  description: "Research and explainers on India's unlisted share market, IPO trends, SEBI rules and global private markets.",
+  alternates: { canonical: "/insights" },
+};
 
 export default function InsightsPage() {
   return (

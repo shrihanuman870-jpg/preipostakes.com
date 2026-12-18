@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { abs, jsonLd, SITE_NAME } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCourse, getMyCompletedLessons, getSession, isPaid } from "@/lib/data";
@@ -7,7 +8,14 @@ import { Eyebrow } from "@/components/ui";
 export async function generateMetadata({ params }: PageProps<"/learn/[course]">): Promise<Metadata> {
   const { course } = await params;
   const data = await getCourse(course);
-  return { title: data?.course.title ?? "Course" };
+  if (!data) return { title: "Course" };
+  const description = `${data.course.description} Free video course on unlisted and pre-IPO shares: ${data.lessons.length} lessons.`;
+  return {
+    title: `${data.course.title}: free video course`,
+    description,
+    alternates: { canonical: `/learn/${course}` },
+    openGraph: { type: "website", url: `/learn/${course}`, title: data.course.title, description, images: data.course.cover_url ? [data.course.cover_url] : undefined },
+  };
 }
 
 export default async function CoursePage({ params }: PageProps<"/learn/[course]">) {
@@ -17,8 +25,22 @@ export default async function CoursePage({ params }: PageProps<"/learn/[course]"
   const paid = isPaid(session.profile);
   const { course, lessons } = data;
 
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: course.title,
+    description: course.description,
+    url: abs(`/learn/${course.slug}`),
+    inLanguage: "en-IN",
+    isAccessibleForFree: true,
+    provider: { "@type": "Organization", name: SITE_NAME, url: abs("/") },
+    hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: `PT${Math.max(1, lessons.length) * 10}M` },
+    offers: { "@type": "Offer", price: 0, priceCurrency: "INR", category: "Free" },
+  };
+
   return (
     <div className="mx-auto max-w-[860px] px-5 py-14">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structured)} />
       <Link href="/learn" className="text-[14px] text-muted hover:text-ink">← Learn Academy</Link>
       <div className="relative mt-5 overflow-hidden rounded-3xl p-8 text-white md:p-10" style={{ background: course.color }}>
         {course.cover_url && (

@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Self-hosted fonts (no network needed at build time).
 const inter = localFont({
@@ -17,13 +18,44 @@ const sora = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://preipostakes.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "PreIPOStakes — Learn & Earn | Unlisted & Pre-IPO shares in India",
-    template: "%s · PreIPOStakes",
+    default: "PreIPOStakes: Unlisted & Pre-IPO Shares in India | Prices, Research, News",
+    template: "%s | PreIPOStakes",
   },
-  description:
-    "Discover, understand and track India's unlisted and pre-IPO companies. Daily pre-IPO news, company research, investor stories and expert calls.",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "unlisted shares",
+    "pre-IPO shares",
+    "unlisted shares price",
+    "pre IPO investment India",
+    "buy unlisted shares",
+    "upcoming IPO India",
+    "unlisted share price list",
+    "DRHP",
+  ],
+  category: "finance",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    url: "/",
+    title: "PreIPOStakes: Learn & Earn",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0b1b2b",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

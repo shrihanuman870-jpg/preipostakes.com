@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { ContentIndex } from "@/components/content-pages";
 
-export const metadata: Metadata = { title: "Daily pre-IPO news", description: "IPO filings, funding rounds, valuations and SEBI updates on India's unlisted companies." };
+export const metadata: Metadata = {
+  title: "Daily pre-IPO news India",
+  description: "Daily news on India's unlisted and pre-IPO market: IPO filings, SEBI approvals, funding rounds, results and listing dates.",
+  alternates: { canonical: "/news" },
+};
 
 export default function NewsPage() {
   return (

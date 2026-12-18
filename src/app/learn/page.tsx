@@ -4,7 +4,11 @@ import { Eyebrow } from "@/components/ui";
 import { CourseCard } from "@/components/course-card";
 import { Reveal } from "@/components/reveal";
 
-export const metadata: Metadata = { title: "Learn Academy", description: "Video courses on unlisted shares, demat transfers, DRHPs, lock-in, tax and red flags." };
+export const metadata: Metadata = {
+  title: "Free video courses on unlisted & pre-IPO shares",
+  description: "Free video courses on unlisted shares: how pre-IPO shares work, demat transfers, reading a DRHP, lock-in rules, tax and red flags.",
+  alternates: { canonical: "/learn" },
+};
 
 export default async function LearnPage() {
   const courses = await getCourses();

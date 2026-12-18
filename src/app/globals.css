@@ -19,9 +19,44 @@
   --font-display: var(--font-sora);
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   background: var(--color-ivory);
   color: var(--color-ink);
+  overflow-x: clip; /* never let a wide element make the phone view slide sideways */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Grid and flex children may shrink below their content width (prevents horizontal overflow on phones). */
+.grid > *,
+.flex > * {
+  min-width: 0;
+}
+
+/* Phones: leave room for the bottom tab bar, and stop iOS zooming into form fields (needs 16px+). */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Long words, URLs and numbers wrap instead of overflowing. */
+h1,
+h2,
+h3,
+p,
+li,
+dd {
+  overflow-wrap: break-word;
 }
 
 :focus-visible {

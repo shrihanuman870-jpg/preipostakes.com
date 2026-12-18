@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/data";
 import { Logo } from "./ui";
+import { MobileMenu, MobileTabBar } from "./mobile-nav";
 
 const NAV = [
   { href: "/companies", label: "Companies" },
@@ -24,14 +25,14 @@ export async function Header() {
 
   return (
     <>
-      <div className="bg-navy-3 px-4 py-2 text-center text-[12.5px] leading-snug text-mist">
-        Information &amp; introduction service. Not a stock exchange, broker or SEBI-registered intermediary.{" "}
+      <div className="bg-navy-3 px-4 py-2 text-center text-[11.5px] leading-snug text-mist sm:text-[12.5px]">
+        <span className="hidden sm:inline">Information &amp; introduction service. </span>Not a stock exchange, broker or SEBI-registered intermediary.{" "}
         <Link href="/legal/risk" className="text-gold underline underline-offset-2">
           Read risk disclosure
         </Link>
       </div>
       <header className="sticky top-0 z-40 border-b border-navy-line bg-navy">
-        <div className="mx-auto flex max-w-[1240px] items-center gap-6 px-5 py-3.5">
+        <div className="mx-auto flex max-w-[1240px] items-center gap-2.5 px-4 py-3 sm:gap-6 sm:px-5 sm:py-3.5">
           <Link href="/" aria-label="PreIPOStakes home" className="mr-auto">
             <Logo dark />
           </Link>
@@ -43,7 +44,7 @@ export async function Header() {
             ))}
           </nav>
           {profile && profile.role !== "member" && (
-            <Link href="/admin" className="rounded-xl border border-gold px-4 py-2.5 text-sm font-semibold text-gold hover:bg-navy-2">
+            <Link href="/admin" className="hidden rounded-xl border border-gold px-4 py-2.5 sm:block text-sm font-semibold text-gold hover:bg-navy-2">
               Admin
             </Link>
           )}
@@ -60,27 +61,15 @@ export async function Header() {
               <Link href="/login" className="hidden rounded-xl border border-navy-line px-4 py-2.5 text-sm font-semibold text-white hover:border-mist sm:block">
                 Log in
               </Link>
-              <Link href="/login" className="rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-navy hover:brightness-95">
+              <Link href="/login" className="whitespace-nowrap rounded-xl bg-gold px-3.5 py-2.5 text-sm font-semibold text-navy hover:brightness-95 sm:px-4">
                 Get started
               </Link>
             </div>
           )}
-          <details className="relative xl:hidden">
-            <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-xl border border-navy-line text-white" aria-label="Menu">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </summary>
-            <nav className="absolute right-0 mt-2 flex w-56 flex-col rounded-2xl border border-line bg-white p-2 shadow-xl">
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="rounded-lg px-3 py-3 text-[15px] hover:bg-ivory">
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-          </details>
+          <MobileMenu nav={NAV} loggedIn={Boolean(userId)} isStaff={Boolean(profile && profile.role !== "member")} />
         </div>
       </header>
+      <MobileTabBar loggedIn={Boolean(userId)} />
     </>
   );
 }

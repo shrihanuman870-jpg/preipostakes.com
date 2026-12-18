@@ -3,7 +3,11 @@ import Link from "next/link";
 import { getLeaderboard } from "@/lib/data";
 import { CompanyMark, Eyebrow } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Leaderboard", description: "The most upvoted unlisted companies this week and this month." };
+export const metadata: Metadata = {
+  title: "Most upvoted unlisted companies",
+  description: "The unlisted and pre-IPO companies investors are watching most this week and this month.",
+  alternates: { canonical: "/leaderboard" },
+};
 
 export default async function LeaderboardPage({ searchParams }: PageProps<"/leaderboard">) {
   const sp = await searchParams;

@@ -10,7 +10,14 @@ export async function generateMetadata({ params }: PageProps<"/learn/[course]/[l
   const { course, lesson } = await params;
   const data = await getCourse(course);
   const card = data?.lessons.find((l) => l.slug === lesson);
-  return { title: card ? `${card.title} · ${data!.course.title}` : "Lesson" };
+  if (!card || !data) return { title: "Lesson" };
+  return {
+    title: `${card.title} · ${data.course.title}`,
+    description: `Video lesson: ${card.title}. Part of the free "${data.course.title}" course on unlisted and pre-IPO shares.`,
+    alternates: { canonical: `/learn/${course}/${lesson}` },
+    openGraph: { type: "video.other", url: `/learn/${course}/${lesson}`, images: card.thumb ? [card.thumb] : undefined },
+    robots: card.is_free ? undefined : { index: false, follow: true },
+  };
 }
 
 export default async function LessonPage({ params }: PageProps<"/learn/[course]/[lesson]">) {

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { ContentIndex } from "@/components/content-pages";
 
-export const metadata: Metadata = { title: "Success stories", description: "Real investors share how they invested in unlisted companies before the IPO." };
+export const metadata: Metadata = {
+  title: "Unlisted share investor stories & case studies",
+  description: "Real case studies of unlisted and pre-IPO investments in India: the big wins, the losses, and the lessons.",
+  alternates: { canonical: "/stories" },
+};
 
 export default function StoriesPage() {
   return (

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getPost, getPosts, getSession, isPaid } from "@/lib/data";
 import { shortDate } from "@/lib/format";
 import type { PostType } from "@/lib/types";
+import { abs, jsonLd, SITE_NAME } from "@/lib/site";
 import { FeaturedPost, PostList } from "./post-list";
 import { Cover } from "./cover";
 import { EmptyState, Eyebrow, Paywall, RiskNote } from "./ui";
@@ -91,8 +92,22 @@ export async function ContentArticle({ slug, backHref, backLabel }: { slug: stri
   const locked = card.is_premium && !isPaid(session.profile);
   const paragraphs = (full?.body ?? "").split(/\n{2,}/).filter(Boolean);
 
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": card.type === "news" ? "NewsArticle" : "Article",
+    headline: card.title,
+    description: card.summary,
+    datePublished: card.published_at,
+    mainEntityOfPage: abs(`${backHref}/${card.slug}`),
+    image: [abs(`${backHref}/${card.slug}/opengraph-image`)],
+    author: { "@type": "Organization", name: SITE_NAME, url: abs("/") },
+    publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: abs("/icon") } },
+    isAccessibleForFree: !card.is_premium,
+  };
+
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structured)} />
       <div className="relative">
         <Cover post={card} big className="h-[300px] md:h-[420px]" />
       </div>

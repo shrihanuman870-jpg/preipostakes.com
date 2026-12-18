@@ -5,7 +5,11 @@ import { getSession, isPaid } from "@/lib/data";
 import { Eyebrow } from "@/components/ui";
 import { PlanPicker } from "@/components/plan-picker";
 
-export const metadata: Metadata = { title: "Plans", description: "Explorer (free), Pro and Elite membership plans." };
+export const metadata: Metadata = {
+  title: "Membership plans: Pro from ₹199/month",
+  description: "PreIPOStakes Pro and Elite plans: full company research, all alerts, video lessons and expert calls. Pro from ₹199/month billed yearly.",
+  alternates: { canonical: "/plans" },
+};
 
 export default async function PlansPage() {
   const { userId, email, profile } = await getSession();
