@@ -1,21 +1,21 @@
+import { BullMark } from "./brand";
 import Link from "next/link";
 export { CompanyMark } from "./company-mark";
 
-export function Logo({ dark = false }: { dark?: boolean }) {
+export function Logo({ dark = false, tagline = false }: { dark?: boolean; tagline?: boolean }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true">
-        <rect width="34" height="34" rx="9" fill={dark ? "#E9C46A" : "#0B1B2B"} />
-        <path
-          d="M9 24V18M15 24V14M21 24V11M26 9l-5 2"
-          stroke={dark ? "#0B1B2B" : "#E9C46A"}
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          fill="none"
-        />
-      </svg>
-      <span className={`font-display text-[19px] font-bold tracking-tight ${dark ? "text-white" : "text-ink"}`}>
-        PreIPO<span className={dark ? "text-gold" : "text-gold-deep"}>Stakes</span>
+    <span className="flex items-center gap-2.5 sm:gap-3">
+      <BullMark width={38} className={dark ? "text-white" : "text-ink"} />
+      <span aria-hidden="true" className={`h-8 w-px ${dark ? "bg-white/40" : "bg-ink/25"}`} />
+      <span className="flex flex-col leading-none">
+        <span className={`font-display text-[20px] font-bold tracking-tight sm:text-[21px] ${dark ? "text-white" : "text-ink"}`}>
+          pre<span className={dark ? "text-gold" : "text-gold-deep"}>IPO</span>stakes
+        </span>
+        {tagline && (
+          <span className={`mt-1.5 text-[10.5px] font-medium tracking-[.32em] ${dark ? "text-mist" : "text-muted"}`}>
+            LEARN <span className="text-gold">•</span> INVEST <span className="text-gold">•</span> GROW
+          </span>
+        )}
       </span>
     </span>
   );
@@ -74,7 +74,7 @@ export function RiskNote({ compact = false }: { compact?: boolean }) {
       <strong className="text-ink">Risk disclosure. </strong>
       Unlisted shares carry high risk: limited liquidity, uncertain valuation, limited public information, transfer
       restrictions, and the chance that an IPO is delayed, priced lower or never happens. You may lose your entire
-      investment. PreIPOStakes is an information and introduction service, not a stock exchange, broker or investment
+      investment. preIPOstakes is an information and introduction service, not a stock exchange, broker or investment
       adviser. Nothing here is investment advice. Past results do not promise future returns.
     </div>
   );

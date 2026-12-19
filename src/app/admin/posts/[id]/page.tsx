@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { deletePost, savePost } from "@/app/admin/actions";
 import { Area, Card, Check, Field, SaveButton, Select } from "@/components/admin-ui";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function EditPost({ params, searchParams }: PageProps<"/admin/posts/[id]">) {
   const { id } = await params;
@@ -49,7 +50,7 @@ export default async function EditPost({ params, searchParams }: PageProps<"/adm
       {p && (
         <form action={deletePost}>
           <input type="hidden" name="id" value={p.id} />
-          <button className="text-[14px] font-semibold text-[#9B1C1C] underline">Delete this post</button>
+          <SubmitButton pendingText="…" className="text-[14px] font-semibold text-[#9B1C1C] underline">Delete this post</SubmitButton>
         </form>
       )}
     </div>

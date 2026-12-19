@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createClient, isSupabaseConfigured } from "./supabase/server";
 import { seedCompanies } from "./seed";
 import { seedCourses, thumb } from "./courses-seed";
@@ -9,7 +10,7 @@ import type { Company, CompanyAlert, CompanyPerson, CompanyProfile, Enquiry, Pos
 const COMPANY_COLS =
   "id, slug, name, short_name, sector, sector_group, tagline, about, business_model, indicative_price, price_updated_at, min_lot, valuation_text, ipo_status, isin, logo_url, brand_color, is_featured";
 
-export async function getCompanies(): Promise<Company[]> {
+export const getCompanies = cache(async (): Promise<Company[]> => {
   if (!isSupabaseConfigured) return seedCompanies;
   const supabase = await createClient();
   const [{ data: companies }, { data: counts }] = await Promise.all([
@@ -20,7 +21,7 @@ export async function getCompanies(): Promise<Company[]> {
   return ((companies ?? []) as Company[])
     .map((c) => ({ ...c, upvotes: byId.get(c.id) ?? 0 }))
     .sort((a, b) => (b.upvotes ?? 0) - (a.upvotes ?? 0));
-}
+});
 
 export async function getCompany(slug: string) {
   if (!isSupabaseConfigured) {
@@ -87,12 +88,13 @@ export async function getPost(slug: string): Promise<{ card: PostCard | null; fu
   return { card: (card as PostCard) ?? null, full: (full as Post) ?? null };
 }
 
-export async function getSession(): Promise<{ userId: string | null; email: string | null; profile: Profile | null }> {
+/** Logged-in user + profile. Cached per request, so the header and the page share one lookup. */
+export const getSession = cache(async (): Promise<{ userId: string | null; email: string | null; profile: Profile | null }> => {
   if (!isSupabaseConfigured) return { userId: null, email: null, profile: null };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  const user = claims?.sub ? { id: claims.sub, email: (claims.email as string | undefined) ?? null } : null;
   if (!user) return { userId: null, email: null, profile: null };
   const { data: profile } = await supabase
     .from("profiles")
@@ -100,7 +102,7 @@ export async function getSession(): Promise<{ userId: string | null; email: stri
     .eq("id", user.id)
     .maybeSingle();
   return { userId: user.id, email: user.email ?? null, profile: (profile as Profile) ?? null };
-}
+});
 
 export function isPaid(profile: Profile | null) {
   if (!profile || profile.plan === "free") return false;
@@ -117,19 +119,19 @@ export async function getMyEnquiries(): Promise<Enquiry[]> {
   return (data ?? []) as unknown as Enquiry[];
 }
 
-export async function getMyWatchlist(): Promise<Company[]> {
+export const getMyWatchlist = cache(async (): Promise<Company[]> => {
   if (!isSupabaseConfigured) return [];
   const supabase = await createClient();
   const { data } = await supabase.from("watchlist").select(`companies(${COMPANY_COLS})`);
   return (data ?? []).map((r) => r.companies as unknown as Company).filter(Boolean);
-}
+});
 
-export async function getMyUpvotes(): Promise<Set<string>> {
+export const getMyUpvotes = cache(async (): Promise<Set<string>> => {
   if (!isSupabaseConfigured) return new Set();
   const supabase = await createClient();
   const { data } = await supabase.from("upvotes").select("company_id");
   return new Set((data ?? []).map((r) => r.company_id as string));
-}
+});
 
 // ─────────────── Learn Academy ───────────────
 
@@ -137,7 +139,7 @@ export type CourseCard = { id: string; slug: string; title: string; description:
 export type LessonCard = { id: string; slug: string; title: string; is_free: boolean; has_video: boolean; thumb?: string | null };
 export type Lesson = LessonCard & { video_url: string | null; body: string | null };
 
-export async function getCourses(): Promise<CourseCard[]> {
+export const getCourses = cache(async (): Promise<CourseCard[]> => {
   if (!isSupabaseConfigured) {
     return seedCourses.map((c) => ({
       id: c.slug, slug: c.slug, title: c.title, description: c.description, color: c.color, level: c.level,
@@ -150,7 +152,7 @@ export async function getCourses(): Promise<CourseCard[]> {
     supabase.from("lesson_cards").select("course_id"),
   ]);
   return (courses ?? []).map((c) => ({ ...c, lessons: (lessons ?? []).filter((l) => l.course_id === c.id).length })) as CourseCard[];
-}
+});
 
 export async function getCourse(slug: string) {
   if (!isSupabaseConfigured) {

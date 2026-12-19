@@ -25,7 +25,7 @@ export function PriceChart({ points }: { points: PricePoint[] }) {
         <text x={W - P} y={H - 8} fontSize="12" fill="#5E6B78" textAnchor="end">{shortDate(last.recorded_on)}</text>
         <text x={P} y={16} fontSize="12" fill="#5E6B78">{inr(max)}</text>
       </svg>
-      <figcaption className="mt-1 text-[13px] text-muted">Indicative prices entered by the PreIPOStakes team; not traded prices.</figcaption>
+      <figcaption className="mt-1 text-[13px] text-muted">Indicative prices entered by the preIPOstakes team; not traded prices.</figcaption>
     </figure>
   );
 }

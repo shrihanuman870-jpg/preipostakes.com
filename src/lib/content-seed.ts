@@ -55,7 +55,7 @@ export const seedPosts: SeedPost[] = [
     source_name: "Business Today",
     is_premium: false,
     daysAgo: 14,
-    body: "In a press release in June 2026, SEBI said it had noticed online platforms facilitating transactions in the shares of unlisted public limited companies, and cautioned investors against using platforms it does not recognise.\n\nThe regulator pointed out that investors using such platforms do not get the grievance redressal and investor protection mechanisms that come with recognised stock exchanges. It had issued similar warnings in 2016 and December 2024.\n\nWhat this means for you: check who the counterparty is, insist on a deal note, pay only into the account of the actual seller, and never treat any platform's price as exchange-protected. PreIPOStakes is an information and introduction service and never collects money for shares.",
+    body: "In a press release in June 2026, SEBI said it had noticed online platforms facilitating transactions in the shares of unlisted public limited companies, and cautioned investors against using platforms it does not recognise.\n\nThe regulator pointed out that investors using such platforms do not get the grievance redressal and investor protection mechanisms that come with recognised stock exchanges. It had issued similar warnings in 2016 and December 2024.\n\nWhat this means for you: check who the counterparty is, insist on a deal note, pay only into the account of the actual seller, and never treat any platform's price as exchange-protected. preIPOstakes is an information and introduction service and never collects money for shares.",
   },
   {
     type: "insight",

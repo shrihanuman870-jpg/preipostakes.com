@@ -9,9 +9,10 @@ type Result = { ok: boolean; message: string };
 async function requireUser() {
   if (!isSupabaseConfigured) return { supabase: null, user: null };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims verifies the login token locally (no extra network trip when the project uses signing keys).
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  const user = claims?.sub ? { id: claims.sub, email: (claims.email as string | undefined) ?? null } : null;
   return { supabase, user };
 }
 
@@ -29,7 +30,7 @@ export async function toggleUpvote(companyId: string): Promise<Result> {
   } else {
     await supabase.from("upvotes").insert({ company_id: companyId, user_id: user.id });
   }
-  revalidatePath("/", "layout");
+  // No revalidatePath: the button updates instantly on screen; other pages are rendered fresh on the next visit.
   return { ok: true, message: existing ? "removed" : "added" };
 }
 
@@ -48,7 +49,6 @@ export async function toggleWatch(companyId: string): Promise<Result> {
     const { error } = await supabase.from("watchlist").insert({ company_id: companyId, user_id: user.id });
     if (error) return { ok: false, message: "The free plan allows 3 watchlist companies. Upgrade for more." };
   }
-  revalidatePath("/", "layout");
   return { ok: true, message: existing ? "removed" : "added" };
 }
 

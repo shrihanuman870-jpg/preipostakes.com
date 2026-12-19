@@ -10,7 +10,7 @@ export async function articleOg(slug: string) {
     <div style={{ display: "flex", fontSize: 92, fontWeight: 700, color: "#E9C46A", fontFamily: "InterExt" }}>{card.highlight}</div>
   ) : undefined;
   return new ImageResponse(
-    <OgFrame eyebrow={card ? (LABEL[card.type as keyof typeof LABEL] ?? "PreIPOStakes") : "PreIPOStakes"} title={card?.title ?? "PreIPOStakes"} right={right} />,
+    <OgFrame eyebrow={card ? (LABEL[card.type as keyof typeof LABEL] ?? "preIPOstakes") : "preIPOstakes"} title={card?.title ?? "preIPOstakes"} right={right} />,
     { ...OG_SIZE, fonts: await ogFonts() },
   );
 }

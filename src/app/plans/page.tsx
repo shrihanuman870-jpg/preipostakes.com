@@ -7,7 +7,7 @@ import { PlanPicker } from "@/components/plan-picker";
 
 export const metadata: Metadata = {
   title: "Membership plans: Pro from ₹199/month",
-  description: "PreIPOStakes Pro and Elite plans: full company research, all alerts, video lessons and expert calls. Pro from ₹199/month billed yearly.",
+  description: "preIPOstakes Pro and Elite plans: full company research, all alerts, video lessons and expert calls. Pro from ₹199/month billed yearly.",
   alternates: { canonical: "/plans" },
 };
 
@@ -20,7 +20,7 @@ export default async function PlansPage() {
         <h1 className="mt-2 font-display text-4xl font-bold tracking-tight md:text-[44px]">Learn more. Decide better.</h1>
         <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-body">
           Plans cover information, education and support services only. Money for buying shares is never paid to
-          PreIPOStakes.
+          preIPOstakes.
         </p>
       </div>
       <PlanPicker

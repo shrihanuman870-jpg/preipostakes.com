@@ -7,7 +7,7 @@ import { LoginForm } from "@/components/login-form";
 
 export const metadata: Metadata = {
   title: "Log in or join free",
-  description: "Log in or create your free PreIPOStakes account.",
+  description: "Log in or create your free preIPOstakes account.",
   alternates: { canonical: "/login" },
   robots: { index: false, follow: true },
 };

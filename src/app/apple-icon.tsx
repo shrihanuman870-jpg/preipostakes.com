@@ -1,17 +1,16 @@
 import { ImageResponse } from "next/og";
+import { BULL_PATH, BULL_VIEWBOX } from "@/components/brand";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-// iOS adds its own rounded corners, so this one is square with a navy background.
+// iOS adds its own rounded corners, so this one is a plain square.
 export default function AppleIcon() {
   return new ImageResponse(
-    <div style={{ width: "100%", height: "100%", background: "#0B1B2B", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ width: 120, height: 120, borderRadius: 28, background: "#E9C46A", display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 9, paddingBottom: 28 }}>
-        <div style={{ width: 14, height: 26, background: "#0B1B2B", borderRadius: 2 }} />
-        <div style={{ width: 14, height: 41, background: "#0B1B2B", borderRadius: 2 }} />
-        <div style={{ width: 14, height: 58, background: "#0B1B2B", borderRadius: 2 }} />
-      </div>
+    <div style={{ width: "100%", height: "100%", background: "#0A0A0A", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <svg width={128} height={84} viewBox={BULL_VIEWBOX}>
+        <path fill="#F2B705" d={BULL_PATH} />
+      </svg>
     </div>,
     size,
   );

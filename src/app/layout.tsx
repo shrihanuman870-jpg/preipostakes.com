@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { Suspense } from "react";
+import { NavProgress } from "@/components/nav-progress";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Self-hosted fonts (no network needed at build time).
@@ -20,8 +22,8 @@ const sora = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "PreIPOStakes: Unlisted & Pre-IPO Shares in India | Prices, Research, News",
-    template: "%s | PreIPOStakes",
+    default: "preIPOstakes: Unlisted & Pre-IPO Shares in India | Prices, Research, News",
+    template: "%s | preIPOstakes",
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
@@ -42,7 +44,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_IN",
     url: "/",
-    title: "PreIPOStakes: Learn & Earn",
+    title: "preIPOstakes: Learn • Invest • Grow",
     description: SITE_DESCRIPTION,
   },
   twitter: { card: "summary_large_image" },
@@ -62,6 +64,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${sora.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

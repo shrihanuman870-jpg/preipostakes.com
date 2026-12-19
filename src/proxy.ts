@@ -26,7 +26,8 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getUser();
+  // Refreshes the session cookie when needed; verifies locally instead of calling the Auth server every time.
+  await supabase.auth.getClaims();
   return response;
 }
 

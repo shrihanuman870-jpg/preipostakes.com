@@ -33,7 +33,7 @@ export async function Header() {
       </div>
       <header className="sticky top-0 z-40 border-b border-navy-line bg-navy">
         <div className="mx-auto flex max-w-[1240px] items-center gap-2.5 px-4 py-3 sm:gap-6 sm:px-5 sm:py-3.5">
-          <Link href="/" aria-label="PreIPOStakes home" className="mr-auto">
+          <Link href="/" aria-label="preIPOstakes home" className="mr-auto">
             <Logo dark />
           </Link>
           <nav className="hidden items-center gap-4 text-[14.5px] xl:flex">

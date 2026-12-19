@@ -105,3 +105,11 @@ dd {
   .marquee-track, .float-a, .float-b, .float-c, .mesh, .rise, .rise-2, .rise-3, .live-dot, .text-shine { animation: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Taps act immediately on phones (no double-tap-to-zoom wait). */
+a,
+button,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}

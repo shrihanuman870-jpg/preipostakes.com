@@ -6,7 +6,7 @@ const PAGES: Record<string, { title: string; sections: [string, string][] }> = {
   terms: {
     title: "Customer Agreement (summary)",
     sections: [
-      ["Who we are", "PreIPOStakes.com is run by Adv. Sachin Kokane as sole proprietor. It provides information about unlisted and pre-IPO companies and, where legally permissible, introduces prospective buyers and sellers."],
+      ["Who we are", "preIPOstakes.com is run by Adv. Sachin Kokane as sole proprietor. It provides information about unlisted and pre-IPO companies and, where legally permissible, introduces prospective buyers and sellers."],
       ["What we are not", "We are not a recognised stock exchange, depository, clearing corporation, stockbroker, investment adviser, research analyst or merchant banker. We do not run a trading marketplace, display executable orders, match orders, or collect or pool money for buying shares."],
       ["Enquiries", "Buy and sell enquiries are requests for a call. Any transaction is agreed directly between buyer and seller under their own documents, and shares move only demat-to-demat. Never pay money for shares into a personal bank account."],
       ["Memberships", "Paid plans cover information, education and support services only. Fees, renewal and refund terms are shown before you pay."],
@@ -20,7 +20,7 @@ const PAGES: Record<string, { title: string; sections: [string, string][] }> = {
       ["What we collect", "Your name, email and photo from Google sign-in, phone number, enquiries, watchlist and votes, payment records from Razorpay, and KYC documents only when you choose to upload them."],
       ["How we use it", "To run your account and membership, call you about your enquiries, send alerts and receipts, and meet legal obligations. We never sell your data."],
       ["Where it is stored", "In Supabase (database and private file storage) with access limited to you and authorised staff. Card and UPI details are handled by Razorpay and never reach our servers."],
-      ["Your rights", "You can ask us to correct or delete your data by writing to the grievance officer named in the footer."],
+      ["Your rights", "You can ask us to correct or delete your data by writing to support@preipostakes.com."],
     ],
   },
   refund: {
@@ -29,7 +29,7 @@ const PAGES: Record<string, { title: string; sections: [string, string][] }> = {
       ["Cancelling a plan", "You can cancel auto-renewal any time from your dashboard or by email. You keep access until the end of the period you paid for."],
       ["Refunds", "Membership fees are refundable within 7 days of first purchase if you have not booked an expert call or downloaded paid reports. Refunds go back to the original payment method within 7–10 working days."],
       ["One-time services", "Expert calls can be rescheduled up to 24 hours before the slot. Completed calls and delivered reports are not refundable."],
-      ["Share transactions", "PreIPOStakes never receives money for shares, so refunds for share purchases are handled by the counterparty under your deal documents."],
+      ["Share transactions", "preIPOstakes never receives money for shares, so refunds for share purchases are handled by the counterparty under your deal documents."],
     ],
   },
   risk: {

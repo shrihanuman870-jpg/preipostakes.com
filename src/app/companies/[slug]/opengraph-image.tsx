@@ -3,7 +3,7 @@ import { getCompany } from "@/lib/data";
 import { inr } from "@/lib/format";
 import { OG_SIZE, OgFrame, ogFonts } from "@/lib/og";
 
-export const alt = "Company profile on PreIPOStakes";
+export const alt = "Company profile on preIPOstakes";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 

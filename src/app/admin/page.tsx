@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { shortDate } from "@/lib/format";
 import { updateEnquiryStatus } from "@/app/actions";
 import { Eyebrow } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
@@ -102,7 +103,7 @@ export default async function AdminPage() {
                       </select>
                       <label className="sr-only" htmlFor={`n-${e.id}`}>Notes</label>
                       <input id={`n-${e.id}`} name="notes" defaultValue={e.notes ?? ""} placeholder="Call notes" className="min-h-10 w-48 rounded-lg border border-line-2 px-3" />
-                      <button className="min-h-10 rounded-lg bg-navy px-3 text-sm font-semibold text-white">Save</button>
+                      <SubmitButton pendingText="…" className="min-h-10 rounded-lg bg-navy px-3 text-sm font-semibold text-white">Save</SubmitButton>
                     </form>
                   </td>
                 </tr>

@@ -37,7 +37,7 @@ export function PlanPicker({ loggedIn, email, name, currentPlan }: { loggedIn: b
       new window.Razorpay({
         key: data.keyId,
         subscription_id: data.subscriptionId,
-        name: "PreIPOStakes",
+        name: "preIPOstakes",
         description: `${PLANS[plan].name} plan (${cycle})`,
         prefill: { email: email ?? undefined, name: name ?? undefined },
         theme: { color: "#0B1B2B" },

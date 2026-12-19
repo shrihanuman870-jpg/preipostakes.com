@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { deleteLesson, saveLesson } from "@/app/admin/actions";
 import { Area, Card, Check, Field, SaveButton } from "@/components/admin-ui";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function EditLesson({ params, searchParams }: PageProps<"/admin/lessons/[id]">) {
   const { id } = await params;
@@ -39,7 +40,7 @@ export default async function EditLesson({ params, searchParams }: PageProps<"/a
         <form action={deleteLesson}>
           <input type="hidden" name="id" value={l.id} />
           <input type="hidden" name="course_id" value={courseId} />
-          <button className="text-[14px] font-semibold text-[#9B1C1C] underline">Delete lesson</button>
+          <SubmitButton pendingText="…" className="text-[14px] font-semibold text-[#9B1C1C] underline">Delete lesson</SubmitButton>
         </form>
       )}
     </div>

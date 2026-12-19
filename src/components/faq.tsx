@@ -1,4 +1,4 @@
-import { abs, jsonLd, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
+import { abs, jsonLd, SITE_NAME, SITE_DESCRIPTION, SUPPORT_EMAIL } from "@/lib/site";
 
 export const FAQS: [string, string][] = [
   [
@@ -10,8 +10,8 @@ export const FAQS: [string, string][] = [
     "Yes. Buying shares of an unlisted public company through an off-market demat transfer is legal. But platforms that arrange these deals are not regulated by SEBI, and SEBI has warned investors about this. Always check the seller, the ISIN and the transfer before you pay.",
   ],
   [
-    "How do I buy or sell through PreIPOStakes?",
-    "Open the company's page and send an enquiry. Our team calls you and handles the deal offline. PreIPOStakes never collects money for shares on this website; membership fees are only for research, alerts, courses and calls.",
+    "How do I buy or sell through preIPOstakes?",
+    "Open the company's page and send an enquiry. Our team calls you and handles the deal offline. preIPOstakes never collects money for shares on this website; membership fees are only for research, alerts, courses and calls.",
   ],
   [
     "What happens to my shares when the company lists?",
@@ -22,11 +22,11 @@ export const FAQS: [string, string][] = [
     "Under current rules, unlisted shares held for more than 24 months count as long-term, with capital gains taxed at 12.5%. Gains on shares held for 24 months or less are taxed at your income-tax slab rate. Tax rules change, so check with a tax adviser.",
   ],
   [
-    "Is PreIPOStakes a broker or SEBI-registered adviser?",
-    "No. PreIPOStakes is an information and introduction service. It is not a stock exchange, broker, research analyst or investment adviser, and nothing on the site is investment advice.",
+    "Is preIPOstakes a broker or SEBI-registered adviser?",
+    "No. preIPOstakes is an information and introduction service. It is not a stock exchange, broker, research analyst or investment adviser, and nothing on the site is investment advice.",
   ],
   [
-    "Are the prices on PreIPOStakes live?",
+    "Are the prices on preIPOstakes live?",
     "No. Prices are indicative dealer quotes, updated by our team. The actual deal price depends on the seller, the quantity and the market on the day.",
   ],
 ];
@@ -69,8 +69,8 @@ export function SiteJsonLd() {
       url: abs("/"),
       logo: abs("/icon"),
       description: SITE_DESCRIPTION,
-      email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "shrihanuman870@gmail.com",
-      address: { "@type": "PostalAddress", addressLocality: "Thane", addressRegion: "Maharashtra", addressCountry: "IN" },
+      email: SUPPORT_EMAIL,
+      areaServed: "IN",
     },
     {
       "@context": "https://schema.org",

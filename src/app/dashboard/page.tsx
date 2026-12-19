@@ -9,6 +9,7 @@ import { CompanyMark, EmptyState, Eyebrow } from "@/components/ui";
 import { ProfileForm } from "@/components/profile-form";
 import { AlertList } from "@/components/alert-list";
 import { AccessCodeForm } from "@/components/access-code-form";
+import { SubmitButton } from "@/components/submit-button";
 
 export const metadata: Metadata = { title: "My dashboard", robots: { index: false, follow: false } };
 
@@ -54,7 +55,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             </Link>
           )}
           <form action={signOut}>
-            <button className="min-h-11 rounded-xl border border-line-2 px-4 text-sm font-semibold hover:border-navy">Log out</button>
+            <SubmitButton pendingText="…" className="min-h-11 rounded-xl border border-line-2 px-4 text-sm font-semibold hover:border-navy">Log out</SubmitButton>
           </form>
         </div>
       </div>

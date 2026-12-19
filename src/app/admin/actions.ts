@@ -135,9 +135,17 @@ export async function deletePost(form: FormData) {
 
 export async function runNewsImport() {
   await staff();
-  await importNews();
+  const r = await importNews();
   revalidatePath("/", "layout");
-  redirect("/admin/posts?type=news&imported=1");
+  const q = new URLSearchParams({
+    type: "news",
+    imported: String(r.imported),
+    fetched: String(r.fetched),
+    matched: String(r.matched),
+    sources: r.sources.map((s) => `${s.name}: ${s.count}${s.error ? ` (${s.error})` : ""}`).join(" · "),
+  });
+  if (r.error) q.set("err", r.error);
+  redirect(`/admin/posts?${q.toString()}`);
 }
 
 // ─────────── Courses & lessons ───────────
@@ -197,7 +205,7 @@ export async function addSlots(form: FormData) {
   const times = String(form.get("times") ?? "")
     .split(/[,\s]+/)
     .filter(Boolean);
-  const expert = str(form, "expert_name") ?? "PreIPOStakes expert";
+  const expert = str(form, "expert_name") ?? "preIPOstakes expert";
   const duration = num(form, "duration_min") ?? 30;
   if (date && times.length) {
     const rows = times.map((t) => ({

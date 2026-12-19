@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toggleWatch } from "@/app/actions";
 
@@ -8,24 +8,34 @@ export function WatchButton({ companyId, watching }: { companyId: string; watchi
   const router = useRouter();
   const [on, setOn] = useState(watching);
   const [msg, setMsg] = useState("");
-  const [pending, start] = useTransition();
+  const busy = useRef(false);
 
   return (
     <div>
       <button
         type="button"
-        disabled={pending}
         aria-pressed={on}
-        onClick={() =>
-          start(async () => {
+        onClick={async () => {
+          if (busy.current) return;
+          busy.current = true;
+          const before = on;
+          setOn(!before); // show the change instantly
+          setMsg("");
+          try {
             const res = await toggleWatch(companyId);
-            if (!res.ok && res.message === "login") return router.push("/login");
-            if (!res.ok) return setMsg(res.message);
+            if (!res.ok) {
+              setOn(before);
+              if (res.message === "login") return router.push("/login");
+              return setMsg(res.message);
+            }
             setOn(res.message === "added");
-            setMsg("");
-          })
-        }
-        className={`min-h-11 whitespace-nowrap rounded-xl border px-4 text-sm font-semibold ${on ? "border-navy bg-navy text-white" : "border-line-2 bg-white text-ink hover:border-navy"}`}
+          } catch {
+            setOn(before);
+          } finally {
+            busy.current = false;
+          }
+        }}
+        className={`min-h-11 touch-manipulation select-none whitespace-nowrap rounded-xl transition active:scale-95 border px-4 text-sm font-semibold ${on ? "border-navy bg-navy text-white" : "border-line-2 bg-white text-ink hover:border-navy"}`}
       >
         {on ? "✓ Watching" : "+ Watchlist"}
       </button>

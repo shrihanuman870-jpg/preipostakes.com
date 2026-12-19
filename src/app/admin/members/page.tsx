@@ -3,6 +3,7 @@ import { shortDate } from "@/lib/format";
 import { setKycStatus, updateMember } from "@/app/admin/actions";
 import { Card } from "@/components/admin-ui";
 import { KycViewButton } from "@/components/kyc-view-button";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function AdminMembers({ searchParams }: PageProps<"/admin/members">) {
   const sp = await searchParams;
@@ -63,7 +64,7 @@ export default async function AdminMembers({ searchParams }: PageProps<"/admin/m
                       <select name="role" defaultValue={m.role} aria-label="Role" className="min-h-10 rounded-lg border border-line-2 px-2">
                         <option value="member">Member</option><option value="sales">Sales</option><option value="editor">Editor</option><option value="admin">Admin</option>
                       </select>
-                      <button className="min-h-10 rounded-lg bg-navy px-3 text-sm font-semibold text-white">Save</button>
+                      <SubmitButton pendingText="…" className="min-h-10 rounded-lg bg-navy px-3 text-sm font-semibold text-white">Save</SubmitButton>
                     </form>
                   </td>
                 </tr>

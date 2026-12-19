@@ -40,7 +40,7 @@ export function CallBooker({ slots, included, price, email, name, phone: savedPh
         order_id: d.orderId,
         amount: d.amount,
         currency: "INR",
-        name: "PreIPOStakes",
+        name: "preIPOstakes",
         description: "Expert call (30 min)",
         prefill: { email: email ?? undefined, name: name ?? undefined, contact: phone },
         theme: { color: "#0B1B2B" },

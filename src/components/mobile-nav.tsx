@@ -47,7 +47,7 @@ export function MobileMenu({ nav, loggedIn, isStaff }: { nav: NavItem[]; loggedI
         <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-[60] overflow-y-auto bg-navy px-5 pb-28 pt-3 text-white">
           <div className="mx-auto flex max-w-[560px] items-center justify-between pb-3">
             <span className="font-display text-lg font-bold">
-              PreIPO<span className="text-gold">Stakes</span>
+              pre<span className="text-gold">IPO</span>stakes
             </span>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-11 w-11 items-center justify-center rounded-xl border border-navy-line">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

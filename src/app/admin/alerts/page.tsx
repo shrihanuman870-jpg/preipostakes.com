@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { deleteAlert, saveAlert } from "@/app/admin/actions";
 import { Area, Card, Field, SaveButton, Select } from "@/components/admin-ui";
 import { KIND_LABEL, SEVERITY, monthYear } from "@/components/alert-list";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function AdminAlerts() {
   const supabase = await createClient();
@@ -63,7 +64,7 @@ export default async function AdminAlerts() {
                 </span>
                 <form action={deleteAlert}>
                   <input type="hidden" name="id" value={a.id} />
-                  <button className="min-h-11 rounded-xl border border-line-2 px-4 text-[14px] font-semibold hover:border-[#D93025] hover:text-[#A3231A]">Delete</button>
+                  <SubmitButton pendingText="…" className="min-h-11 rounded-xl border border-line-2 px-4 text-[14px] font-semibold hover:border-[#D93025] hover:text-[#A3231A]">Delete</SubmitButton>
                 </form>
               </li>
             );

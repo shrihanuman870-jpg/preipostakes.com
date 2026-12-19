@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { addSlots, deleteSlot, updateBooking } from "@/app/admin/actions";
 import { Card, Field, SaveButton } from "@/components/admin-ui";
+import { SubmitButton } from "@/components/submit-button";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -52,7 +53,7 @@ export default async function AdminCalls() {
                           <option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
                         </select>
                         <input name="notes" defaultValue={b.notes ?? ""} placeholder="Notes" aria-label="Notes" className="min-h-10 w-40 rounded-lg border border-line-2 px-3" />
-                        <button className="min-h-10 rounded-lg bg-navy px-3 text-sm font-semibold text-white">Save</button>
+                        <SubmitButton pendingText="…" className="min-h-10 rounded-lg bg-navy px-3 text-sm font-semibold text-white">Save</SubmitButton>
                       </form>
                     </td>
                   </tr>
@@ -75,7 +76,7 @@ export default async function AdminCalls() {
               {s.is_booked ? (
                 <span className="text-[13px] font-semibold text-good">Booked</span>
               ) : (
-                <form action={deleteSlot}><input type="hidden" name="id" value={s.id} /><button className="text-[13px] text-[#9B1C1C] underline">Remove</button></form>
+                <form action={deleteSlot}><input type="hidden" name="id" value={s.id} /><SubmitButton pendingText="…" className="text-[13px] text-[#9B1C1C] underline">Remove</SubmitButton></form>
               )}
             </li>
           ))}

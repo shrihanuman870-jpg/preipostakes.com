@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { BULL_PATH, BULL_VIEWBOX } from "@/components/brand";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -22,13 +23,12 @@ export async function ogFonts() {
   ];
 }
 
-export function LogoMark({ size = 64 }: { size?: number }) {
+export function LogoMark({ size = 64, color = "#FFFFFF" }: { size?: number; color?: string }) {
+  const [, , w, h] = BULL_VIEWBOX.split(" ").map(Number);
   return (
-    <div style={{ width: size, height: size, borderRadius: size * 0.24, background: "#E9C46A", display: "flex", alignItems: "flex-end", justifyContent: "center", gap: size * 0.07, paddingBottom: size * 0.24 }}>
-      <div style={{ width: size * 0.11, height: size * 0.22, background: "#0B1B2B", borderRadius: 2 }} />
-      <div style={{ width: size * 0.11, height: size * 0.34, background: "#0B1B2B", borderRadius: 2 }} />
-      <div style={{ width: size * 0.11, height: size * 0.48, background: "#0B1B2B", borderRadius: 2 }} />
-    </div>
+    <svg width={size} height={(size * h) / w} viewBox={BULL_VIEWBOX}>
+      <path fill={color} d={BULL_PATH} />
+    </svg>
   );
 }
 
@@ -37,9 +37,10 @@ export function OgFrame({ eyebrow, title, subtitle, accent = "#E9C46A", right }:
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, color: "white", fontFamily: "Inter, InterExt", background: `radial-gradient(circle at 85% 15%, ${accent}55 0%, rgba(11,27,43,0) 45%), linear-gradient(135deg, #0B1B2B 0%, #12283D 100%)` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-        <LogoMark size={56} />
-        <div style={{ display: "flex", fontFamily: "Sora", fontSize: 34, fontWeight: 700 }}>
-          PreIPO<span style={{ color: "#E9C46A" }}>Stakes</span>
+        <LogoMark size={72} />
+        <div style={{ width: 2, height: 48, background: "rgba(255,255,255,0.4)" }} />
+        <div style={{ display: "flex", fontFamily: "Sora", fontSize: 38, fontWeight: 700 }}>
+          pre<span style={{ color: "#E9C46A" }}>IPO</span>stakes.com
         </div>
       </div>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 40 }}>

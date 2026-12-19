@@ -1,3 +1,4 @@
+import { SubmitButton } from "./submit-button";
 import type { ReactNode } from "react";
 
 const input = "mt-1 min-h-11 w-full rounded-xl border border-line-2 bg-white px-3.5 text-[15px] text-ink";
@@ -63,5 +64,9 @@ export function Card({ title, children, action }: { title?: string; children: Re
 }
 
 export function SaveButton({ label = "Save" }: { label?: string }) {
-  return <button className="min-h-12 rounded-xl bg-navy px-6 font-semibold text-white hover:bg-navy-2">{label}</button>;
+  return (
+    <SubmitButton pendingText="Saving…" className="min-h-12 rounded-xl bg-navy px-6 font-semibold text-white hover:bg-navy-2">
+      {label}
+    </SubmitButton>
+  );
 }

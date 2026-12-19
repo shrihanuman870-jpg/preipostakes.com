@@ -84,7 +84,7 @@ export default async function Home() {
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-20 pt-14 lg:grid-cols-[1.1fr_1fr] lg:pb-28 lg:pt-20">
           <div>
             <span className="rise inline-flex items-center gap-2 rounded-full border border-[#3A4E63] bg-white/5 px-4 py-1.5 text-[13px] font-semibold tracking-wide text-gold backdrop-blur">
-              <span className="live-dot h-2 w-2 rounded-full bg-[#2BD07A]" /> LEARN &amp; EARN · INDIA&apos;S PRE-IPO DISCOVERY PLATFORM
+              <span className="live-dot h-2 w-2 rounded-full bg-[#2BD07A]" /> LEARN · INVEST · GROW · INDIA&apos;S PRE-IPO DISCOVERY PLATFORM
             </span>
             <h1 className="rise-2 mt-6 font-display text-[44px] font-bold leading-[1.02] tracking-[-0.035em] text-white md:text-[68px]">
               Understand a company <span className="text-shine">before it lists.</span>
